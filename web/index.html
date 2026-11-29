@@ -338,6 +338,9 @@ mark.cur{background:var(--accent);color:var(--accent-ink)}
 .pen .tag{display:inline-block;margin-right:6px;padding:1px 7px;border-radius:5px;
   font-size:11.5px;font-weight:700;letter-spacing:.02em;color:var(--accent-ink);background:var(--t3)}
 .pen .tag.fine{background:var(--t5)}
+/* 아직 시행 안 된 벌칙. 자리는 오늘 것과 같게 두고 점선과 날짜로만 가른다 */
+.pen.soonpen{background:transparent;border:1px dashed var(--warn)}
+.pen .tag.soon{background:var(--warn);color:#fff}
 .pen .lim{color:var(--ink-3)}
 .pen .when{display:block;margin:3px 0 5px;font-size:13px;line-height:1.6;color:var(--ink)}
 .pen .cha{font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
@@ -633,6 +636,7 @@ let DOCS = [], RECS = [], BYKEY = new Map();
 let saved = store.get("saved", []), recent = store.get("recent", []);
 let filter = "전체", shown = 60, hits = [], tab = "search";
 let hitDocs = [];   /* 이름이 맞은 법령 — 조문보다 위에 내보낸다 */
+let docsAll = false;   /* 세 줄에서 잘린 법령을 펴 두었는지 */
 let idxDoc = null, views = [];
 let advPage = null;   /* 기타 탭에서 들어와 있는 갈래 (null=첫 화면) */
 let savedOpen = store.get("savedOpen", true);   /* 저장한 조문을 펴 두었는지 */
@@ -809,7 +813,9 @@ function rankOf(di) {
 
    한 글자로는 거의 모든 법령이 걸려 도움이 안 되므로 두 글자부터 본다. "안전" 처럼
    흔한 말은 66건 중 37건이 걸린다. 휴대폰에서는 다섯 줄이면 첫 화면을 다 차지해
-   조문이 밀려나므로, 세 줄만 내보내고 몇 건이 더 있는지 적는다. */
+   조문이 밀려나므로 세 줄만 내보낸다. 다만 거기서 잘리면 찾던 고시가 법·령·칙에
+   밀려 아예 안 보인다 — "안전보건" 으로는 안전보건교육규정이 그랬다. 그래서 몇 건이
+   더 있는지 적고, 눌러서 펼 수 있게 한다. */
 const DOCMAX = 3;
 
 function docHit(q, docName, rest) {
@@ -1176,9 +1182,13 @@ function renderSearch() {
   /* 이름이 맞은 법령은 조문보다 위에 둔다. 이름으로 찾아왔다면 그 법령을 통째로
      열고 싶은 것이지, 그 말이 든 조문을 하나 보고 싶은 것이 아니다. */
   if (hitDocs.length) {
+    const lim = docsAll ? hitDocs.length : DOCMAX;
     h += '<div class="sec">법령' +
-      (hitDocs.length > DOCMAX ? " · 이름이 맞는 " + hitDocs.length + "건 중 " + DOCMAX + "건" : "") +
-      '</div><ul class="list">' + hitDocs.slice(0, DOCMAX).map(i => docRowHTML(i, toks)).join("") + "</ul>";
+      (hitDocs.length > lim ? " · 이름이 맞는 " + hitDocs.length + "건 중 " + lim + "건" : "") +
+      '</div><ul class="list">' + hitDocs.slice(0, lim).map(i => docRowHTML(i, toks)).join("") + "</ul>" +
+      (hitDocs.length > lim
+        ? '<button class="more" id="moredoc">법령 ' + (hitDocs.length - lim) + "건 더 보기</button>"
+        : "");
   }
   if (hits.length) {
     h += '<div class="meta">조문·별표 <b>' + hits.length.toLocaleString() + "</b>건" +
@@ -2137,10 +2147,20 @@ function artBody(r, withPen) {
     (hg.호 || []).forEach((x, i) => { h += hoHTML(x, r, "항" + n + "호" + i); });
     h += "</div>";
     /* 그 항을 어겼을 때 따라오는 것 — 다음 항으로 넘어가기 전에 붙인다 */
-    if (withPen) h += penHTML(((a.벌 || {}).항 || {})[n + 1], d);
+    if (withPen) {
+      h += penHTML(((a.벌 || {}).항 || {})[n + 1], d);
+      if (a.벌예정) h += penHTML(((a.벌예정.벌 || {}).항 || {})[n + 1], d, a.벌예정.시행일);
+    }
   });
   /* 조 전체에 걸리는 것은 어느 항의 몫으로 읽히면 안 되므로 맨 아래에 둔다 */
   if (withPen) h += penHTML((a.벌 || {}).끝, d);
+  if (withPen && a.벌예정) {
+    /* 오늘은 없는 항에 걸린 예정 몫은 둘 자리가 없어 맨 아래에 모은다 */
+    const fp = a.벌예정, n0 = (a.항 || []).length;
+    const rest = Object.keys((fp.벌 || {}).항 || {}).filter(k => +k > n0).sort((x, y) => x - y)
+      .reduce((acc, k) => acc.concat(fp.벌.항[k]), []);
+    h += penHTML(rest.concat((fp.벌 || {}).끝 || []), d, fp.시행일);
+  }
   if (a.참고) h += '<div class="moved">' + linkify(esc(a.참고), r.d) + "</div>";
   if (!a.본문 && !(a.항 || []).length && !a.참고 && !a.예정만)
     h += '<p class="del">본문이 없는 조문입니다.</p>';
@@ -2188,17 +2208,10 @@ function soonBox(when, inner, tail) {
     (tail || "") + "</div>" + inner + "</div>";
 }
 
+/* 벌칙은 여기서 그리지 않는다 — artBody 가 오늘 벌칙과 같은 자리에 둔다 */
 function futureHTML(r) {
-  const d = DOCS[r.d], a = d.조문[r.i];
-  let h = "";
-  for (const st of a.예정 || []) h += soonBox(st.시행일, stageBody(st, r));
-  const fp = a.벌예정;
-  if (fp && fp.벌) {
-    const all = Object.keys(fp.벌.항 || {}).sort((x, y) => x - y)
-      .reduce((acc, k) => acc.concat(fp.벌.항[k]), []).concat(fp.벌.끝 || []);
-    if (all.length) h += soonBox(fp.시행일, penHTML(all, d), " · 벌칙·과태료");
-  }
-  return h;
+  const a = DOCS[r.d].조문[r.i];
+  return (a.예정 || []).map(st => soonBox(st.시행일, stageBody(st, r))).join("");
 }
 
 function articleText(text, r, part) {
@@ -2357,17 +2370,21 @@ function showRec(key) {
    조문을 어겼을 때 무엇이 따라오는지는 조문 옆에 있어야 쓸모가 있다. 제12장을
    찾아가 다시 읽는 일을 없앤다. 과태료는 1·2·3차로 갈리고, 경우에 따라 또 갈리는
    것이 있어(제15조·제42조 등) 그런 것은 한 줄로 접어 두고 눌러서 펼친다. */
-function penHTML(list, d) {
+/* when 이 있으면 아직 시행 안 된 몫이다 — 카드 모양은 그대로 두고 날짜만 앞에 단다.
+   따로 모아 두면 어느 항을 어겼을 때의 것인지 알 수 없어, 오늘 것과 같은 자리에 둔다. */
+function penHTML(list, d, when) {
   if (!list || !list.length) return "";
+  const cls = when ? " soonpen" : "";
+  const soon = when ? '<span class="tag soon">' + esc(when) + " 시행 예정</span>" : "";
   return list.map(it => {
     if (it.t === "벌") {
-      return '<div class="pen"><span class="tag">형벌</span>' + esc(it.형) +
+      return '<div class="pen' + cls + '"><span class="tag">형벌</span>' + soon + esc(it.형) +
         (it.한정 ? ' <span class="lim">(' + esc(it.한정) + "에 한정)</span>" : "") +
         (it.때 ? ' <span class="lim">— ' + esc(it.때) + " 경우</span>" : "") +
         '<span class="src">' + esc(it.근거) + "</span></div>";
     }
     /* 무엇을 했을 때 물리는지를 밝힌다 — 금액만 있으면 남 얘기처럼 읽힌다 */
-    const head = '<div class="pen"><span class="tag fine">과태료</span>' +
+    const head = '<div class="pen' + cls + '"><span class="tag fine">과태료</span>' + soon +
       (it.때 ? '<span class="when">' + esc(it.때) + "</span>" : "");
     if (it.돈) {
       return head + chaHTML(it.돈) + '<span class="src">' + esc(it.근거) + "</span></div>";
@@ -2464,7 +2481,7 @@ function applyView(v) {
   if (q !== $("#q").value) {
     $("#q").value = q;
     $("#clear").classList.toggle("on", !!q);
-    shown = 60;
+    shown = 60; docsAll = false;
     hits = search(q);
     syncChips();
     renderSearch();
@@ -2521,7 +2538,7 @@ function onQuery() {
   clearTimeout(timer);
   timer = setTimeout(() => {
     const moved = tab !== "search";
-    shown = 60;
+    shown = 60; docsAll = false;
     hits = search(q);
     /* 목차·기타 탭에서 찾아도 결과는 검색 탭에 있다. 건너온 걸음을 히스토리에
        남기지 않으면, 조문에 들어갔다 뒤로 왔을 때 원래 탭으로 튕겨 결과가 사라진다. */
@@ -2830,7 +2847,7 @@ function start() {
     const b = e.target.closest(".chip"); if (!b) return;
     filter = b.dataset.g;
     $("#chips").querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", c === b));
-    shown = 60; hits = search($("#q").value); renderSearch();
+    shown = 60; docsAll = false; hits = search($("#q").value); renderSearch();
   };
   document.querySelectorAll("nav.tabs button").forEach(b =>
     b.onclick = () => {
@@ -2892,6 +2909,7 @@ function start() {
       renderSearch();
       return;
     }
+    if (e.target.closest("#moredoc")) { docsAll = true; renderSearch(); return; }
     if (e.target.closest("#more")) { shown += 100; renderSearch(); return; }
   });
   $("#rback").onclick = () => history.back();

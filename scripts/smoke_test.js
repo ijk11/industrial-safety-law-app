@@ -136,8 +136,19 @@
   ok("몇 건이 더 있는지 알려 줌", /이름이 맞는 \d+건 중 3건/.test(txt($$("#v-search .sec"))),
      txt($$("#v-search .sec")));
 
+  ok("잘린 법령은 눌러서 펼 수 있음", !!$$("#moredoc"), $$("#moredoc") ? txt($$("#moredoc")) : "단추 없음");
+  $$("#moredoc").click(); await wait(300);
+  ok("펴면 이름 맞은 법령이 다 나옴",
+     document.querySelectorAll("#v-search [data-doc]").length === 37,
+     document.querySelectorAll("#v-search [data-doc]").length + "건");
+  ok("펴면 밀려났던 고시도 보임",
+     [...document.querySelectorAll("#v-search [data-doc]")].some(e => /안전보건교육규정/.test(txt(e))));
+
   await type("38");
   ok("번호로 바로 갈 때는 법령 줄 없음", !$$("#v-search [data-doc]"));
+  await type("안전");
+  ok("검색어를 바꾸면 다시 세 줄로", document.querySelectorAll("#v-search [data-doc]").length === 3,
+     document.querySelectorAll("#v-search [data-doc]").length + "건");
 
   /* 원문에 섞여 오는 계산식 그림이 <img ...> 글자로 드러나면 안 된다 */
   await type("기준 430");
@@ -174,18 +185,21 @@
   {
     const r36 = RECS.find(x => x.kind === 0 && DOCS[x.d].법령명 === "산업안전보건법" && x.no === "제36조");
     openRec(r36.key, "new"); await wait(500);
-    const box = [...document.querySelectorAll("#rbody .soon")];
-    ok("제36조에 시행 예정 칸이 있음", box.length > 0, box.length + "칸");
-    const all = box.map(e => txt(e)).join(" ");
+    const soon = [...document.querySelectorAll("#rbody .pen.soonpen")];
+    ok("제36조에 시행 예정 벌칙이 있음", soon.length === 5, soon.length + "개");
+    const all = soon.map(e => txt(e)).join(" ");
     ok("위험성평가 과태료가 돌아옴", /위험성평가를 실시하지 않은 경우/.test(all) && /1,000만원/.test(all),
        all.slice(0, 70));
-    ok("언제부터인지 적혀 있음", /2027-01-01 시행 예정/.test(txt($$("#rbody .soonhd"))),
-       txt($$("#rbody .soonhd")));
-    /* 오늘 본문과 섞이면 지금 걸리는 줄로 읽는다 */
-    const now = $$("#rbody .art");
-    ok("오늘 본문에는 과태료가 없음",
-       !/1,000만원/.test([...now.childNodes].filter(n => !(n.classList && n.classList.contains("soon")))
-         .map(n => n.textContent || "").join(" ")));
+    ok("카드마다 언제부터인지 적혀 있음",
+       soon.every(e => /2027-01-01 시행 예정/.test(txt(e.querySelector(".tag.soon")))),
+       txt(soon[0] && soon[0].querySelector(".tag.soon")));
+    /* 오늘 걸리는 벌칙과 섞이면 지금 물리는 줄로 읽는다 */
+    ok("오늘 걸리는 벌칙에는 안 섞임",
+       [...document.querySelectorAll("#rbody .pen:not(.soonpen)")].every(e => !/위험성평가/.test(txt(e))));
+    /* 어느 항을 어겼을 때의 것인지 알 수 있어야 한다 — 그 항 바로 밑에 둔다 */
+    const hang = [...document.querySelectorAll("#rbody .art > .hang")];
+    ok("예정 벌칙도 그 항 밑에",
+       soon[0].previousElementSibling === hang[0], soon[0].previousElementSibling.className);
     history.back(); await wait(350);
   }
 
