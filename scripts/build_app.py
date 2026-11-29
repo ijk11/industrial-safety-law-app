@@ -7,6 +7,7 @@
 산출물: dist/산안법-조문찾기.html
 """
 import base64, collections, gzip, io, json, os, re, sys, unicodedata
+import html as html_mod
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -606,6 +607,16 @@ def slim(docs):
     from delegation import attach
     attach(docs)
     corpus = build_corpus(docs)
+    # 원문에 "삭제 &lt;2023. 11. 14.&gt;" 처럼 HTML 기호가 글자로 들어와 있는 제목이 있다.
+    # 그대로 두면 앱이 한 번 더 바꿔 내보내 기호가 그대로 보인다. 여기서 풀어 준다.
+    for d in docs:
+        for a in d.get("조문") or []:
+            if a.get("제목"):
+                a["제목"] = html_mod.unescape(a["제목"])
+        for t in d.get("별표") or []:
+            for k in ("번호", "제목"):
+                if t.get(k):
+                    t[k] = html_mod.unescape(t[k])
     hit, dropped = attach_penalty(docs, corpus)
     print("벌칙·과태료를 붙인 조문 %d개%s" % (
         hit, (" (법에 없는 조 %d건은 건너뜀)" % len(dropped)) if dropped else ""))
@@ -682,7 +693,12 @@ def main():
     b64 = base64.b64encode(gz).decode("ascii")
 
     with io.open(os.path.join(ROOT, "scripts", "app_template.html"), encoding="utf-8") as f:
-        html = f.read()
+        tpl = f.read()
+    # 머리말이 없으면 브라우저가 글자 코드를 짐작한다 — 받아서 그냥 열면 글자가 깨져
+    # 앱이 아예 뜨지 않는다. web/ 과 같은 꼴로 둘러 준다.
+    cut = tpl.index("</style>") + len("</style>")
+    html = ('<!doctype html>\n<html lang="ko">\n<head>\n<meta charset="utf-8">\n'
+            + tpl[:cut] + "\n</head>\n<body>" + tpl[cut:] + "\n</body>\n</html>\n")
     for mark, value in (
         ("__HEAD_EXTRA__", ART_HEAD),
         ("__PAYLOAD__", '<script id="payload" type="text/plain">%s</script>' % b64),
@@ -695,6 +711,8 @@ def main():
     out_dir = os.path.join(ROOT, "dist")
     os.makedirs(out_dir, exist_ok=True)
     out = os.path.join(out_dir, "산안법-조문찾기.html")
+    assert html.startswith("<!doctype html>") and '<meta charset="utf-8">' in html[:200], \
+        "단일 HTML 에 글자 코드 표시가 없습니다"
     with io.open(out, "w", encoding="utf-8") as f:
         f.write(html)
 

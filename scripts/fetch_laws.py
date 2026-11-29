@@ -190,8 +190,15 @@ def parse_byeolpyo(node):
     return out
 
 
-def parse_law(mst):
-    d = api("lawService", "law", MST=mst)["법령"]
+def parse_law(mst, efyd=None):
+    # 한 번의 공포 안에서 조문마다 시행일이 갈리면(단계 시행) target=law 는 마지막 단계의
+    # 본문을 준다 — 2026-11 의 산업안전보건법은 2027-04-28 판이 돌아왔다. 그 공포 이후의
+    # 타법개정도 빠진다(기준규칙의 부처명 변경이 그랬다). 그래서 '그 시행일에 효력 있는
+    # 통합 본문'을 주는 target=eflaw 에 efYd(현행 시행일)를 넘겨 받는다.
+    if efyd:
+        d = api("lawService", "eflaw", MST=mst, efYd=efyd)["법령"]
+    else:
+        d = api("lawService", "law", MST=mst)["법령"]
     info = d["기본정보"]
     dept = info.get("소관부처")
     if isinstance(dept, dict):
@@ -255,7 +262,9 @@ def parse_law(mst):
         "소관부처": dept,
         "공포일": fmt_date(info.get("공포일자")),
         "시행일": fmt_date(info.get("시행일자")),
-        "출처": "국가법령정보센터 OPEN API (target=law, MST=%s), 수집일 %s" % (mst, time.strftime("%Y-%m-%d")),
+        "출처": "국가법령정보센터 OPEN API (target=%s, MST=%s%s), 수집일 %s"
+                % ("eflaw" if efyd else "law", mst, ", efYd=%s" % efyd if efyd else "",
+                   time.strftime("%Y-%m-%d")),
         "링크": "https://www.law.go.kr/법령/" + urllib.parse.quote(name or ""),
         "조문": jomun,
         "별표": parse_byeolpyo(d.get("별표")),
@@ -390,7 +399,8 @@ def main():
         if only and only not in name:
             continue
         print("[법령]", name)
-        save(parse_law(search("law", name)["법령일련번호"]), "laws")
+        hit = search("law", name)
+        save(parse_law(hit["법령일련번호"], hit.get("시행일자")), "laws")
         laws_changed = True
     for name in NOTICES:
         if only and only not in name:

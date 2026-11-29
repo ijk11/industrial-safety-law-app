@@ -354,6 +354,9 @@ button.ref{display:inline;padding:0;border:0;background:none;font:inherit;text-a
   background:none;text-align:left;color:var(--ink);font-size:14px;line-height:1.6}
 .delegation .drow small{display:block;color:var(--ink-3);font-size:11.5px}
 .tblwrap{overflow-x:auto;background:var(--sunk);border:1px solid var(--line);border-radius:10px;padding:12px}
+/* 원문에 들어 있는 그림(거의 계산식). 글씨가 검어서 어두운 테마에서도 흰 바탕을 깔아 준다 */
+a.lawimg{display:inline-block;max-width:100%;margin:4px 0;color:var(--accent);font-size:12.5px}
+a.lawimg img{max-width:100%;height:auto;background:#fff;border-radius:6px;padding:4px;vertical-align:middle}
 /* 표가 아닌 별표 — 괘선을 걷어냈으므로 본문처럼 접히게 둔다 */
 .tbltext{font-size:16px;line-height:1.8;white-space:pre-wrap;overflow-wrap:break-word}
 /* 괘선표에서 풀어낸 진짜 표 */
@@ -618,6 +621,7 @@ const store = {
 let DOCS = [], RECS = [], BYKEY = new Map();
 let saved = store.get("saved", []), recent = store.get("recent", []);
 let filter = "전체", shown = 60, hits = [], tab = "search";
+let hitDocs = [];   /* 이름이 맞은 법령 — 조문보다 위에 내보낸다 */
 let idxDoc = null, views = [];
 let advPage = null;   /* 기타 탭에서 들어와 있는 갈래 (null=첫 화면) */
 let savedOpen = store.get("savedOpen", true);   /* 저장한 조문을 펴 두었는지 */
@@ -652,6 +656,28 @@ async function boot() {
   start();
 }
 
+/* ---------------- 조문·별표를 가리키는 열쇠 ----------------
+   자리 번호로 매기면 조문이 하나 늘거나 줄 때 저장해 둔 조문이 옆 조문을 가리키게
+   된다 — 사업장 위험성평가에 관한 지침이 전부개정되며 실제로 그렇게 되었다.
+   조번호로 매기면 흔들리지 않는다. 조번호가 없는 고시 세 건만 자리로 적는다. */
+function keyOf(di, kind, it, i) {
+  const no = (kind === "j" ? it.조번호 : it.번호) || "";
+  return di + ":" + kind + ":" + (no || "#" + i);
+}
+
+/* 예전 판은 자리 번호로 적어 두었다. 한 번만 조번호로 옮겨 준다 — 그냥 두면
+   저장해 둔 조문이 통째로 사라진다. 옮길 수 없는 것은 버린다. */
+function migrateKeys(list) {
+  return list.map(k => {
+    if (BYKEY.has(k)) return k;
+    const m = /^(\d+):([jb]):(\d+)$/.exec(k);
+    if (!m) return k;
+    const d = DOCS[+m[1]];
+    const it = d && (m[2] === "j" ? (d.조문 || [])[+m[3]] : (d.별표 || [])[+m[3]]);
+    return it ? keyOf(+m[1], m[2], it, +m[3]) : k;
+  }).filter(k => BYKEY.has(k));
+}
+
 function buildIndex() {
   DOCS.forEach((d, di) => {
     (d.조문 || []).forEach((a, ai) => {
@@ -661,10 +687,12 @@ function buildIndex() {
         (h.호 || []).forEach(x => { t += "\n" + x; });
       });
       if (a.참고) t += "\n" + a.참고;
+      /* 찾은 글 미리보기에 <img ...> 가 통째로 끼어들지 않게 지운다 */
+      t = t.replace(/<img\b[^>]*>|<\/img>/gi, " ");
       const chap = (a.장 || "") + (a.절 ? " · " + a.절 : "");
       const r = { d: di, i: ai, kind: 0, no: a.조번호 || "", title: a.제목 || "", chap: chap, del: !!a.삭제, body: t };
       r.hay = (r.no + " " + r.title + " " + t).toLowerCase();
-      r.key = di + ":j:" + ai;
+      r.key = keyOf(di, "j", a, ai);
       RECS.push(r); BYKEY.set(r.key, r);
     });
     (d.별표 || []).forEach((b, bi) => {
@@ -672,7 +700,7 @@ function buildIndex() {
       const r = { d: di, i: bi, kind: 1, no: b.번호 || "", title: b.제목 || "", chap: "",
                   body: ps ? piecesText(ps) : (b.내용 || ""), flow: !!b.글, ps: ps };
       r.hay = (r.no + " " + r.title).toLowerCase();
-      r.key = di + ":b:" + bi;
+      r.key = keyOf(di, "b", b, bi);
       RECS.push(r); BYKEY.set(r.key, r);
     });
   });
@@ -754,8 +782,40 @@ function rankOf(di) {
   return (at < 0 ? ORDER.list.length : at) * 6;
 }
 
+/* ---------------- 이름이 맞는 법령 찾기 ----------------
+   "근로감독관" 으로 찾으면 그 말이 든 조문만 나오고, 정작 「근로감독관 집무규정」
+   자체는 고를 수가 없었다. 이름에만 있고 본문에는 안 나오는 말이면 그 법령에 닿지
+   못한다. 그래서 담긴 법령의 이름도 맞춰 보고, 맞으면 조문보다 위에 내보낸다.
+
+   한 글자로는 거의 모든 법령이 걸려 도움이 안 되므로 두 글자부터 본다. "안전" 처럼
+   흔한 말은 66건 중 37건이 걸린다. 휴대폰에서는 다섯 줄이면 첫 화면을 다 차지해
+   조문이 밀려나므로, 세 줄만 내보내고 몇 건이 더 있는지 적는다. */
+const DOCMAX = 3;
+
+function docHit(q, docName, rest) {
+  const toks = q.toLowerCase().split(/\s+/).filter(t => t.length >= 2);
+  const mine = i => filter === "전체" || DOCS[i].군 === filter;
+  const out = [];
+  if (toks.length) DOCS.forEach((d, i) => {
+    const hay = d.법령명.toLowerCase();
+    if (mine(i) && toks.every(t => hay.indexOf(t) >= 0)) out.push(i);
+  });
+  out.sort((a, b) => rankOf(a) - rankOf(b) || a - b);
+  /* "중처법" 처럼 줄여 부른 이름은 법령명 어디에도 없다. 풀어 준 이름으로 집어 준다 */
+  if (docName && !rest) {
+    const i = DOCS.findIndex(d => d.법령명 === docName);
+    if (i >= 0 && mine(i)) {
+      const at = out.indexOf(i);
+      if (at >= 0) out.splice(at, 1);
+      out.unshift(i);
+    }
+  }
+  return out;
+}
+
 function search(qRaw) {
   const q = qRaw.trim();
+  hitDocs = [];
   if (!q) return [];
   let pool = RECS.filter(r => filter === "전체" || DOCS[r.d].군 === filter);
 
@@ -766,6 +826,8 @@ function search(qRaw) {
     const m = re.exec(rest);
     if (m) { docName = name; called = m[1]; rest = rest.replace(re, ""); break; }
   }
+
+  hitDocs = docHit(q, docName, rest);
 
   /* 법령 이름만 친 경우 — 그 법령을 통째로 펼친다. "중대재해처벌법" 은 조문 어디에도
      안 나오는 말이라 낱말로 찾으면 한 건도 안 나온다. "법" "기준" 처럼 한두 글자로
@@ -1082,19 +1144,29 @@ function renderSearch() {
     return;
   }
   const toks = q.toLowerCase().split(/\s+/).filter(Boolean);
-  if (!hits.length) {
+  if (!hits.length && !hitDocs.length) {
     v.innerHTML = '<div class="empty"><b>결과가 없습니다</b>낱말을 줄이거나 “제38조”처럼 조문 번호로,<br>또는 “령 16”처럼 법령을 앞에 붙여 찾아보세요.</div>';
     return;
   }
-  const list = hits.slice(0, shown).map(r => cardHTML(r, toks)).join("");
   /* 저장한 조문은 검색을 비워야 보인다. 찾는 중에도 갈 길이 있어야, 책갈피해 둔 것이
      어디로 갔는지 헤매지 않는다. */
   const nsaved = saved.filter(k => BYKEY.has(k)).length;
-  v.innerHTML = (nsaved ? '<button class="savego" id="savego">' + STAR +
-      "<span>저장한 조문 " + nsaved + "</span>" + ARW + "</button>" : "") +
-    '<div class="meta">조문·별표 <b>' + hits.length.toLocaleString() + "</b>건" +
-    (filter !== "전체" ? " · " + esc(filter) : "") + "</div><ul class=\"list\">" + list + "</ul>" +
-    (hits.length > shown ? '<button class="more" id="more">' + (hits.length - shown).toLocaleString() + "건 더 보기</button>" : "");
+  let h = nsaved ? '<button class="savego" id="savego">' + STAR +
+      "<span>저장한 조문 " + nsaved + "</span>" + ARW + "</button>" : "";
+  /* 이름이 맞은 법령은 조문보다 위에 둔다. 이름으로 찾아왔다면 그 법령을 통째로
+     열고 싶은 것이지, 그 말이 든 조문을 하나 보고 싶은 것이 아니다. */
+  if (hitDocs.length) {
+    h += '<div class="sec">법령' +
+      (hitDocs.length > DOCMAX ? " · 이름이 맞는 " + hitDocs.length + "건 중 " + DOCMAX + "건" : "") +
+      '</div><ul class="list">' + hitDocs.slice(0, DOCMAX).map(i => docRowHTML(i, toks)).join("") + "</ul>";
+  }
+  if (hits.length) {
+    h += '<div class="meta">조문·별표 <b>' + hits.length.toLocaleString() + "</b>건" +
+      (filter !== "전체" ? " · " + esc(filter) : "") + '</div><ul class="list">' +
+      hits.slice(0, shown).map(r => cardHTML(r, toks)).join("") + "</ul>" +
+      (hits.length > shown ? '<button class="more" id="more">' + (hits.length - shown).toLocaleString() + "건 더 보기</button>" : "");
+  }
+  v.innerHTML = h;
 }
 
 const ARW = '<svg class="arw" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>';
@@ -1116,6 +1188,17 @@ function cardHTML(r, toks) {
     '<span class="snip">' + snippet(r, tk) + "</span></button></li>";
 }
 
+/* 검색 결과에 내보내는 법령 한 줄. 목차의 법령 목록과 같은 모양이라 눌러서 들어가는
+   곳도 같다 — 그 법령의 조문 목록이다. */
+function docRowHTML(i, toks) {
+  const d = DOCS[i];
+  return '<button class="row" data-doc="' + i + '"><span class="badge l' + d.단계 + '">' +
+    esc(badgeLabel(d)) + '</span><span class="grow"><span class="t">' + hl(d.법령명, toks || []) +
+    '</span><br><span class="s">' + (d.조문 || []).length + "개 조문" +
+    ((d.별표 || []).length ? " · 별표 " + d.별표.length : "") +
+    " · 시행 " + esc(d.시행일) + "</span></span>" + ARW + "</button>";
+}
+
 /* ---------------- 목차 ---------------- */
 /* 조문을 하나씩 눌러 보는 것과, 법령을 통째로 훑는 것은 쓰임이 다르다.
    690 개 조문을 한 번에 그려도 15ms 남짓이라 나눠 그릴 이유가 없다. */
@@ -1126,8 +1209,8 @@ function flowHTML(d) {
   (d.조문 || []).forEach((a, ai) => {
     const c = (a.장 || "") + (a.절 ? " " + a.절 : "");
     if (c !== chap) { chap = c; if (c) h += '<div class="chap">' + esc(c) + "</div>"; }
-    const r = BYKEY.get(idxDoc + ":j:" + ai);
-    h += '<section class="fart"><button class="fh" data-key="' + idxDoc + ":j:" + ai + '">' +
+    const r = BYKEY.get(keyOf(idxDoc, "j", a, ai));
+    h += '<section class="fart"><button class="fh" data-key="' + keyOf(idxDoc, "j", a, ai) + '">' +
       '<span class="fn">' + esc(a.조번호) + "</span>" + (a.제목 ? " " + esc(a.제목) : "") + "</button>";
     h += r ? artBody(r, false) : "";
     h += "</section>";
@@ -1160,7 +1243,7 @@ function renderIndex() {
   (d.조문 || []).forEach((a, ai) => {
     const c = (a.장 || "") + (a.절 ? " " + a.절 : "");
     if (c !== chap) { chap = c; h += "</div>" + (c ? '<div class="chap">' + esc(c) + "</div>" : "") + '<div class="artgrid">'; }
-    h += '<button data-key="' + idxDoc + ":j:" + ai + '"><span class="n' + (a.삭제 ? " del" : "") + '">' +
+    h += '<button data-key="' + keyOf(idxDoc, "j", a, ai) + '"><span class="n' + (a.삭제 ? " del" : "") + '">' +
       esc(a.조번호) + '</span><br><span class="m">' + esc(a.제목 || (a.삭제 ? "삭제" : (a.참고 ? "이동" : ""))) + "</span></button>";
   });
   h += "</div>" + tableList(d);
@@ -1170,7 +1253,7 @@ function renderIndex() {
 function tableList(d) {
   if (!(d.별표 || []).length) return "";
   return '<div class="chap">별표</div><ul class="list">' + d.별표.map((b, bi) =>
-    '<button class="row" data-key="' + idxDoc + ":b:" + bi + '"><span class="badge tbl">' + esc(b.번호) + "</span>" +
+    '<button class="row" data-key="' + keyOf(idxDoc, "b", b, bi) + '"><span class="badge tbl">' + esc(b.번호) + "</span>" +
     '<span class="grow"><span class="t">' + esc(b.제목 || "-") + "</span></span>" + ARW + "</button>").join("") + "</ul>";
 }
 
@@ -1380,7 +1463,7 @@ function advGrid() {
   list.forEach(({ a, ai, di }) => {
     const c = a.장 || "";
     if (c !== chap) { flush(); chap = c; }
-    bag.push('<button data-key="' + di + ":j:" + ai + '"><span class="n">' + esc(a.조번호) +
+    bag.push('<button data-key="' + keyOf(di, "j", a, ai) + '"><span class="n">' + esc(a.조번호) +
       '</span><br><span class="m">' + esc(a.제목 || "") + "</span></button>");
   });
   flush();
@@ -1646,6 +1729,12 @@ function rndSwipe(card) {
    언제 받아온 원문인지와 앱이 무엇이 바뀌었는지를 한자리에서 본다.
    내역은 손으로 적는다 — 커밋 글은 사용자가 읽을 말이 아니다. 개조식으로 짧게. */
 const CHANGES = [
+  ["2026-11-29", ["산업안전보건법 개정 반영 — 공사기간 연장에 폭염·한파 등",
+                  "사업장 위험성평가에 관한 지침 전부개정 반영 (조문 29→34개)",
+                  "오늘 효력 있는 본문만 담도록 원문 받는 기준을 고침",
+                  "법령 이름으로도 찾기 — 「근로감독관」으로 집무규정을 바로",
+                  "원문 속 계산식·그림을 그림으로 되돌림 (조문 73곳)",
+                  "저장한 조문을 조번호로 기억 — 개정돼도 자리가 안 밀림"]],
   ["2026-09-30", ["기타 탭에 설정 추가",
                   "검색에서 어느 법령을 앞에 둘지 정함",
                   "본문·표 글자 크기 고르기",
@@ -1941,6 +2030,24 @@ function amdHTML(html) {
   return html.replace(AMD_RE, m => '<span class="amd">' + m + "</span>");
 }
 
+/* ---------------- 원문 속 그림 ----------------
+   법령 원문에는 계산식·그림이 <img> 태그 그대로 섞여 들어온다. 글자로 바꿔 내보내면
+   태그가 통째로 드러나 읽는 데 방해만 된다 — 법령 24건·조문 73곳이 그랬다.
+   주소가 법제처인 것만 골라 그림으로 돌려놓고, 눌러 원문을 열 수 있게 한다.
+   인터넷이 없으면 그림 자리에 글이 링크로 남는다. */
+const IMG_RE = /&lt;img\b((?:(?!&gt;)[\s\S])*?)&gt;/gi;
+const IMG_SRC = /src=&quot;([\s\S]*?)&quot;/i;
+
+function imgHTML(html) {
+  return html.replace(/&lt;\/img&gt;/gi, "").replace(IMG_RE, (m, attrs) => {
+    const s = IMG_SRC.exec(attrs);
+    const url = s ? s[1].replace(/&amp;/g, "&").replace(/^http:/, "https:") : "";
+    if (!/^https:\/\/(www\.)?law\.go\.kr\//.test(url)) return "〔그림〕";
+    return '<a class="lawimg" href="' + url + '" target="_blank" rel="noopener">' +
+      '<img src="' + url + '" alt="원문 그림 — 눌러서 보기" loading="lazy"></a>';
+  });
+}
+
 /* 여러 줄로 된 글을 줄마다 갈라 항·호·목의 층대로 그린다. 법률은 항·호가 따로 담겨
    오지만, 고시·지침과 별표는 한 덩이 글에 줄로만 갈려 있어 그대로 두면 층이 안 보인다.
    ①② 로 시작하는 줄은 항, 1. 가. 1) 가) (1) (가) 는 들여쓰는 호·목이다.
@@ -1981,7 +2088,7 @@ function hoHTML(x, r, part) {
 
 /* 별표의 글 덩이. 조문과 같은 층으로 그리되 여러 칸 띄운 공백은 살린다 */
 function tblTextHTML(text) {
-  const html = amdHTML(esc(text));
+  const html = imgHTML(amdHTML(esc(text)));
   return '<div class="tbltext art bt">' + (linesHTML(html) || html) + "</div>";
 }
 
@@ -2016,7 +2123,8 @@ function articleText(text, r, part) {
   const html = amdHTML(linkify(esc(text), r.d));
   const links = (DOCS[r.d].조문[r.i].위임 || []).map((x, i) => ({ ...x, id: i }))
     .filter(x => x.부분 === part);
-  if (!links.length) return html;
+  /* 그림은 위임 자리를 다 센 뒤에 되돌린다 — 글자 수가 달라지면 위임 문구가 어긋난다 */
+  if (!links.length) return imgHTML(html);
   const box = document.createElement("template"); box.innerHTML = html;
   const walker = document.createTreeWalker(box.content, NodeFilter.SHOW_TEXT);
   const nodes = []; let node, offset = 0;
@@ -2049,7 +2157,7 @@ function articleText(text, r, part) {
     }
     frag.append(document.createTextNode(raw.slice(at))); node.replaceWith(frag);
   }
-  return box.innerHTML;
+  return imgHTML(box.innerHTML);
 }
 
 function showDelegation(id, query = "") {
@@ -2611,6 +2719,9 @@ function start() {
   const th = store.get("theme", null);
   if (th && th !== "auto") document.documentElement.setAttribute("data-theme", th);
   ORDER = groupOrder();
+  /* 저장해 둔 것·최근 본 것의 열쇠를 조번호 꼴로 옮긴다 (한 번만 일어난다) */
+  saved = migrateKeys(saved); store.set("saved", saved);
+  recent = migrateKeys(recent); store.set("recent", recent);
 
   $("#q").addEventListener("input", onQuery);
   $("#clear").onclick = () => { $("#q").value = ""; $("#q").focus(); onQuery(); };

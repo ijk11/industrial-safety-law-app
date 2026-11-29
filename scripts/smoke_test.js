@@ -112,6 +112,63 @@
      hits.length > 10 && hits.every(r => DOCS[r.d].법령명 === "중대재해 처벌 등에 관한 법률"),
      hits.length + "건 · 첫 결과 " + txt(cards()[0]).slice(0, 24));
 
+  /* 법령 자체도 고를 수 있어야 한다 — "근로감독관" 으로 「근로감독관 집무규정」을 연다.
+     이름에만 있고 본문에는 안 나오는 말이면 조문 검색만으로는 그 법령에 닿지 못한다. */
+  await type("근로감독관");
+  {
+    const rows = () => [...document.querySelectorAll("#v-search [data-doc]")];
+    ok("법령 이름으로 법령 자체가 나옴",
+       rows().length === 1 && /근로감독관 집무규정/.test(txt(rows()[0])),
+       rows().length + "건 · " + txt(rows()[0] || null).slice(0, 30));
+    ok("법령 줄이 조문보다 위", !!$$("#v-search .list") && $$("#v-search .list").contains(rows()[0]));
+    ok("조문도 함께 나옴", cards().length > 0, cards().length + "건");
+    rows()[0].click(); await wait(450);
+    ok("법령 줄을 누르면 그 법령 목차로",
+       tab === "index" && !!DOCS[idxDoc] && DOCS[idxDoc].법령명 === "근로감독관 집무규정(산업안전보건)",
+       tab + " · " + (DOCS[idxDoc] ? DOCS[idxDoc].법령명 : String(idxDoc)));
+    history.back(); await wait(450);
+  }
+
+  await type("안전");
+  ok("흔한 말은 법령 줄을 세 건까지만",
+     document.querySelectorAll("#v-search [data-doc]").length === 3,
+     document.querySelectorAll("#v-search [data-doc]").length + "건");
+  ok("몇 건이 더 있는지 알려 줌", /이름이 맞는 \d+건 중 3건/.test(txt($$("#v-search .sec"))),
+     txt($$("#v-search .sec")));
+
+  await type("38");
+  ok("번호로 바로 갈 때는 법령 줄 없음", !$$("#v-search [data-doc]"));
+
+  /* 원문에 섞여 오는 계산식 그림이 <img ...> 글자로 드러나면 안 된다 */
+  await type("기준 430");
+  cards()[0].click(); await wait(500);
+  {
+    const body = txt($$("#rbody"));
+    const im = $$("#rbody a.lawimg img");
+    ok("그림 태그가 글자로 안 보임", !/<img|<\/img>/.test(body), body.slice(0, 50));
+    ok("그림을 진짜 그림으로 되돌림",
+       !!im && /^https:\/\/(www\.)?law\.go\.kr\//.test(im.getAttribute("src")),
+       im ? im.getAttribute("src") : "없음");
+    ok("그림을 누르면 원문으로", !!$$("#rbody a.lawimg[href^='https://']"));
+    history.back(); await wait(350);
+  }
+
+  /* 별표 제목에 HTML 기호가 글자로 남아 "삭제 &lt;2023. 11. 14.&gt;" 로 보이던 것 */
+  ok("별표·조문 제목에 HTML 기호가 안 남음",
+     !DOCS.some(d => (d.별표 || []).some(t => /&(amp|lt|gt|quot);/.test((t.제목 || "") + (t.번호 || "")))
+                  || (d.조문 || []).some(a => /&(amp|lt|gt|quot);/.test(a.제목 || ""))));
+
+  /* 저장해 둔 조문이 개정 뒤에 옆 조문을 가리키던 것 — 열쇠를 조번호로 매긴다 */
+  {
+    const r = RECS.find(x => x.kind === 0 && DOCS[x.d].법령명 === "산업안전보건법" && x.no === "제38조");
+    ok("열쇠를 자리가 아니라 조번호로", /:j:제38조$/.test(r.key), r.key);
+    ok("옛 열쇠를 조번호 꼴로 옮김", migrateKeys([r.d + ":j:" + r.i])[0] === r.key,
+       migrateKeys([r.d + ":j:" + r.i])[0] || "버려짐");
+    ok("옮길 수 없는 옛 열쇠는 버림", migrateKeys(["99:j:9999"]).length === 0);
+    const t0 = RECS.find(x => x.kind === 1);
+    ok("별표 열쇠도 번호로", /:b:[^0-9]/.test(t0.key), t0.key);
+  }
+
   await type("도급인 안전조치");
   ok("여러 낱말 AND 검색", cards().length > 0, cards().length + "건");
 
@@ -526,11 +583,12 @@
   }
   // 고시·지침과 별표도 법률처럼 항·호·목의 층대로 — 한 덩이 글에 줄로만 갈려 온다
   {
+    // 2026-11-04 전부개정으로 「정의」가 제3조에서 제2조로 옮겨 가고 호가 8개에서 4개로 줄었다.
     const nd = DOCS.findIndex(d => d.법령명 === "사업장 위험성평가에 관한 지침");
-    openRec(RECS.find(r => r.d === nd && r.no === "제3조").key, "new"); await wait(450);
+    openRec(RECS.find(r => r.d === nd && r.no === "제2조").key, "new"); await wait(450);
     ok("고시 조문의 항 번호를 법률처럼",
        [...document.querySelectorAll("#rbody .art .hang > p > .hn")].map(e => txt(e)).join("") === "①②");
-    ok("고시 조문의 호를 들여씀", document.querySelectorAll("#rbody .hang .ho.d1").length === 8,
+    ok("고시 조문의 호를 들여씀", document.querySelectorAll("#rbody .hang .ho.d1").length === 4,
        document.querySelectorAll("#rbody .hang .ho.d1").length + "개");
     history.back(); await wait(400);
     const gd = DOCS.findIndex(d => d.법령명 === "추락재해방지표준안전작업지침");
@@ -546,8 +604,9 @@
     ok("기호 없는 줄은 앞 호의 글 밑에", !!$$("#rbody .tbltext .ho.cont") &&
        getComputedStyle($$("#rbody .tbltext .ho.cont")).textIndent === "0px");
     history.back(); await wait(400);
-    /* 줄을 갈라 층을 입혀도 원문 글자는 하나도 빠지거나 늘지 않는다 */
-    const strip = s => s.replace(/\s/g, "");
+    /* 줄을 갈라 층을 입혀도 원문 글자는 하나도 빠지거나 늘지 않는다.
+       그림은 글자가 아니라 그림으로 돌려놓으므로 양쪽에서 똑같이 걷어내고 견준다 */
+    const strip = s => s.replace(/<img\b[^>]*>|<\/img>|〔그림〕/gi, "").replace(/\s/g, "");
     const lost = [];
     for (const r of RECS) {
       const box = document.createElement("div");

@@ -134,7 +134,7 @@ def attach(docs):
             for part, loc, text in fragments(a):
                 for start, end in spans(text, loc, link):
                     slot = grouped.setdefault((link["조"], part, start, end), set())
-                    slot.add((di, ai))
+                    slot.add((di, td["조문"][ai]["조번호"] or ("#%d" % ai)))
                     found = True
             if not found:
                 missing += 1
@@ -143,7 +143,7 @@ def attach(docs):
             articles[no].setdefault("위임", []).append({
                 "부분": part, "시작": len(text[:start].encode("utf-16-le")) // 2,
                 "끝": len(text[:end].encode("utf-16-le")) // 2,
-                "대상": ["%d:j:%d" % t for t in sorted(targets)],
+                "대상": ["%d:j:%s" % t for t in sorted(targets)],
             })
             count += 1
     print("번호 없는 위임 문구 %d곳 연결 (대상·원문이 맞지 않는 자료 %d건 제외)" % (count, missing))
