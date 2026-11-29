@@ -6,6 +6,7 @@ __HEAD_EXTRA__
   --ink:#12171a; --ink-2:#4a554e; --ink-3:#78837c;
   --line:#dde3de; --line-2:#c9d2cb;
   --accent:#0e6b45; --accent-ink:#ffffff; --accent-soft:#e2efe8;
+  --warn:#a8600c;   /* 시행 예정 — 오늘 적용되는 것과 갈라 보이게 */
   --mark:#ffe9a8; --mark-ink:#3d2f00;
   --danger:#b23a2e;
   --t1:#0e6b45; --t2:#2f7f5f; --t3:#4f8f78; --t4:#6f9c8c; --t5:#8a9a92; --t6:#a2aaa6;
@@ -18,6 +19,7 @@ __HEAD_EXTRA__
     --ink:#e7ede9; --ink-2:#a3b0a8; --ink-3:#7e8b84;
     --line:#26302b; --line-2:#33403a;
     --accent:#4fcf97; --accent-ink:#08140e; --accent-soft:#1a2b23;
+    --warn:#e0a65a;
     --mark:#5a4508; --mark-ink:#ffe6a0;
     --danger:#e9776a;
     --t1:#4fcf97; --t2:#57bd91; --t3:#5faa8a; --t4:#679883; --t5:#6f877d; --t6:#68756f;
@@ -29,6 +31,7 @@ __HEAD_EXTRA__
   --ink:#e7ede9; --ink-2:#a3b0a8; --ink-3:#7e8b84;
   --line:#26302b; --line-2:#33403a;
   --accent:#4fcf97; --accent-ink:#08140e; --accent-soft:#1a2b23;
+  --warn:#e0a65a;
   --mark:#5a4508; --mark-ink:#ffe6a0;
   --danger:#e9776a;
   --t1:#4fcf97; --t2:#57bd91; --t3:#5faa8a; --t4:#679883; --t5:#6f877d; --t6:#68756f;
@@ -312,6 +315,14 @@ button.ref{display:inline;padding:0;border:0;background:none;font:inherit;text-a
 .tblwrap{overflow-x:auto;background:var(--sunk);border:1px solid var(--line);border-radius:10px;padding:12px}
 /* 원문에 들어 있는 그림(거의 계산식). 글씨가 검어서 어두운 테마에서도 흰 바탕을 깔아 준다 */
 a.lawimg{display:inline-block;max-width:100%;margin:4px 0;color:var(--accent);font-size:12.5px}
+/* 공포는 되었지만 아직 시행 안 된 몫. 오늘 적용되는 글과 눈으로 갈라 보여야 한다 */
+.soon{margin:14px 0 4px;border:1px dashed var(--line);border-left:3px solid var(--warn,#c47f17);
+      border-radius:8px;padding:10px 12px;background:var(--sunk)}
+.soonhd{font-size:11.5px;font-weight:700;letter-spacing:.02em;color:var(--warn,#c47f17);
+        margin-bottom:6px;font-variant-numeric:tabular-nums}
+.soon .hang{margin-top:6px}
+.soontag{font-size:10.5px;font-weight:700;color:var(--warn,#c47f17);border:1px solid currentColor;
+         border-radius:4px;padding:0 4px;margin-left:6px;white-space:nowrap}
 a.lawimg img{max-width:100%;height:auto;background:#fff;border-radius:6px;padding:4px;vertical-align:middle}
 /* 표가 아닌 별표 — 괘선을 걷어냈으므로 본문처럼 접히게 둔다 */
 .tbltext{font-size:16px;line-height:1.8;white-space:pre-wrap;overflow-wrap:break-word}
@@ -632,10 +643,19 @@ function buildIndex() {
         (h.호 || []).forEach(x => { t += "\n" + x; });
       });
       if (a.참고) t += "\n" + a.참고;
-      /* 찾은 글 미리보기에 <img ...> 가 통째로 끼어들지 않게 지운다 */
-      t = t.replace(/<img\b[^>]*>|<\/img>/gi, " ");
+      /* 아직 시행 안 된 글도 찾을 수 있어야 한다 — 그래야 다가오는 개정을 놓치지 않는다 */
+      (a.예정 || []).forEach(st => {
+        t += "\n" + (st.본문 || "");
+        (st.항 || []).forEach(hg => {
+          t += "\n" + (hg.내용 || "");
+          (hg.호 || []).forEach(x => { t += "\n" + x; });
+        });
+      });
+      /* 화면에 안 보이는 것은 찾기에서도 뺀다 — 그림과, 그림을 글자로 옮긴 덩이 */
+      t = t.replace(/<img\b[^>]*>[\s\S]*?<\/img>|<img\b[^>]*>|<\/img>/gi, " ");
       const chap = (a.장 || "") + (a.절 ? " · " + a.절 : "");
-      const r = { d: di, i: ai, kind: 0, no: a.조번호 || "", title: a.제목 || "", chap: chap, del: !!a.삭제, body: t };
+      const r = { d: di, i: ai, kind: 0, no: a.조번호 || "", title: a.제목 || "", chap: chap, del: !!a.삭제, body: t,
+                  soon: a.예정만 ? ((a.예정 || [])[0] || {}).시행일 || "" : "" };
       r.hay = (r.no + " " + r.title + " " + t).toLowerCase();
       r.key = keyOf(di, "j", a, ai);
       RECS.push(r); BYKEY.set(r.key, r);
@@ -1129,7 +1149,8 @@ function cardHTML(r, toks) {
     '<span class="head"><span class="badge l' + d.단계 + '">' + esc(badgeLabel(d)) + "</span>" +
     '<span class="no' + (r.del ? " del" : "") + '">' + esc(r.no) + "</span>" +
     (r.title ? '<span class="ttl">' + hl(r.title, tk) + "</span>" : "") +
-    (r.kind === 1 ? '<span class="src">별표</span>' : "") + "</span>" +
+    (r.kind === 1 ? '<span class="src">별표</span>' : "") +
+    (r.soon ? '<span class="soontag">' + esc(r.soon) + " 시행</span>" : "") + "</span>" +
     '<span class="snip">' + snippet(r, tk) + "</span></button></li>";
 }
 
@@ -1674,7 +1695,9 @@ function rndSwipe(card) {
    언제 받아온 원문인지와 앱이 무엇이 바뀌었는지를 한자리에서 본다.
    내역은 손으로 적는다 — 커밋 글은 사용자가 읽을 말이 아니다. 개조식으로 짧게. */
 const CHANGES = [
-  ["2026-11-29", ["산업안전보건법 개정 반영 — 공사기간 연장에 폭염·한파 등",
+  ["2026-11-29", ["시행 예정 조문·벌칙을 날짜와 함께 표시 (위험성평가 과태료 등)",
+                  "원문 그림과 겹치는 괘선 덩이를 걷어냄",
+                  "산업안전보건법 개정 반영 — 공사기간 연장에 폭염·한파 등",
                   "사업장 위험성평가에 관한 지침 전부개정 반영 (조문 29→34개)",
                   "오늘 효력 있는 본문만 담도록 원문 받는 기준을 고침",
                   "법령 이름으로도 찾기 — 「근로감독관」으로 집무규정을 바로",
@@ -1979,18 +2002,22 @@ function amdHTML(html) {
    법령 원문에는 계산식·그림이 <img> 태그 그대로 섞여 들어온다. 글자로 바꿔 내보내면
    태그가 통째로 드러나 읽는 데 방해만 된다 — 법령 24건·조문 73곳이 그랬다.
    주소가 법제처인 것만 골라 그림으로 돌려놓고, 눌러 원문을 열 수 있게 한다.
-   인터넷이 없으면 그림 자리에 글이 링크로 남는다. */
-const IMG_RE = /&lt;img\b((?:(?!&gt;)[\s\S])*?)&gt;/gi;
+   인터넷이 없으면 그림 자리에 글이 링크로 남는다.
+
+   <img …> 와 </img> 사이에는 그 그림을 괘선으로 옮겨 적은 덩이가 들어 있다
+   (기준규칙 제430조의 필요환기량 계산식이 그렇다). 그림을 보이면 같은 것이 두 번
+   나오므로 그 덩이도 함께 걷어낸다. */
+const IMG_RE = /&lt;img\b((?:(?!&gt;)[\s\S])*?)&gt;(?:(?:(?!&lt;img)[\s\S])*?&lt;\/img&gt;)?/gi;
 const IMG_SRC = /src=&quot;([\s\S]*?)&quot;/i;
 
 function imgHTML(html) {
-  return html.replace(/&lt;\/img&gt;/gi, "").replace(IMG_RE, (m, attrs) => {
+  return html.replace(IMG_RE, (m, attrs) => {
     const s = IMG_SRC.exec(attrs);
     const url = s ? s[1].replace(/&amp;/g, "&").replace(/^http:/, "https:") : "";
     if (!/^https:\/\/(www\.)?law\.go\.kr\//.test(url)) return "〔그림〕";
     return '<a class="lawimg" href="' + url + '" target="_blank" rel="noopener">' +
       '<img src="' + url + '" alt="원문 그림 — 눌러서 보기" loading="lazy"></a>';
-  });
+  }).replace(/&lt;\/img&gt;/gi, "");
 }
 
 /* 여러 줄로 된 글을 줄마다 갈라 항·호·목의 층대로 그린다. 법률은 항·호가 따로 담겨
@@ -2060,8 +2087,63 @@ function artBody(r, withPen) {
   /* 조 전체에 걸리는 것은 어느 항의 몫으로 읽히면 안 되므로 맨 아래에 둔다 */
   if (withPen) h += penHTML((a.벌 || {}).끝, d);
   if (a.참고) h += '<div class="moved">' + linkify(esc(a.참고), r.d) + "</div>";
-  if (!a.본문 && !(a.항 || []).length && !a.참고) h += '<p class="del">본문이 없는 조문입니다.</p>';
+  if (!a.본문 && !(a.항 || []).length && !a.참고 && !a.예정만)
+    h += '<p class="del">본문이 없는 조문입니다.</p>';
+  if (a.예정만) h += '<p class="del">아직 시행 전이라 오늘은 본문이 없습니다.</p>';
+  h += futureHTML(r);
   return h + "</div>";
+}
+
+/* ---------------- 시행 예정 ----------------
+   공포는 되었지만 아직 효력이 없는 조문·벌칙을 오늘 본문 아래에 따로 그린다.
+   비워 두면 「위험성평가를 안 해도 과태료가 없다」로 읽힌다 — 실제로는 2027-01-01
+   부터 1천만원이다. 그렇다고 오늘 글과 섞으면 지금 걸리는 줄로 읽는다.
+   위임 문구는 오늘 본문을 기준으로 센 자리라 예정 글에는 달지 않는다. */
+function stageText(text, di) {
+  return imgHTML(amdHTML(linkify(esc(text), di)));
+}
+
+function stageBody(st, r) {
+  let h = "";
+  const now = DOCS[r.d].조문[r.i] || {};
+  if (st.제목 && st.제목 !== now.제목)
+    h += '<p><b>제목</b> ' + esc(st.제목) + "</p>";
+  if (st.본문) {
+    const html = stageText(st.본문, r.d);
+    h += (st.본문.indexOf("\n") >= 0 && linesHTML(html)) || "<p>" + html + "</p>";
+  }
+  (st.항 || []).forEach(hg => {
+    h += '<div class="hang">';
+    if (hg.내용) h += "<p>" + (hg.번호 ? '<span class="hn">' + esc(hg.번호) + "</span>" : "") +
+      stageText(hg.내용, r.d) + "</p>";
+    else if (hg.번호) h += '<p><span class="hn">' + esc(hg.번호) + "</span></p>";
+    (hg.호 || []).forEach(x => {
+      const ht = stageText(x, r.d);
+      h += linesHTML(ht, true) ||
+        '<div class="ho d' + depthOf(ht.trim().replace(/<[^>]*>/g, "")) + '">' + ht.trim() + "</div>";
+    });
+    h += "</div>";
+  });
+  if (st.참고) h += '<div class="moved">' + linkify(esc(st.참고), r.d) + "</div>";
+  return h || '<p class="del">삭제됩니다.</p>';
+}
+
+function soonBox(when, inner, tail) {
+  return '<div class="soon"><div class="soonhd">' + esc(when) + " 시행 예정" +
+    (tail || "") + "</div>" + inner + "</div>";
+}
+
+function futureHTML(r) {
+  const d = DOCS[r.d], a = d.조문[r.i];
+  let h = "";
+  for (const st of a.예정 || []) h += soonBox(st.시행일, stageBody(st, r));
+  const fp = a.벌예정;
+  if (fp && fp.벌) {
+    const all = Object.keys(fp.벌.항 || {}).sort((x, y) => x - y)
+      .reduce((acc, k) => acc.concat(fp.벌.항[k]), []).concat(fp.벌.끝 || []);
+    if (all.length) h += soonBox(fp.시행일, penHTML(all, d), " · 벌칙·과태료");
+  }
+  return h;
 }
 
 function articleText(text, r, part) {
@@ -2158,7 +2240,18 @@ function showRec(key) {
       if (a0.조문시행일 !== d.시행일) whenLabel = "이 조문 시행 ";
     }
   }
-  if (when) h += '<div class="rwhen">' + whenLabel + esc(when) + "</div>";
+  if (r.kind !== 1 && (d.조문[r.i] || {}).예정만) {
+    when = ((d.조문[r.i].예정 || [])[0] || {}).시행일 || "";
+    whenLabel = "아직 시행 전 · ";
+  }
+  if (when) h += '<div class="rwhen">' + whenLabel + esc(when) +
+    ((d.조문[r.i] || {}).예정만 ? " 시행 예정" : "") + "</div>";
+
+  const soonT = r.kind === 1 ? ((d.별표 || [])[r.i] || {}).예정 || [] : [];
+  const soonTHTML = () => soonT.map(st => soonBox(st.시행일,
+    st.조각 ? piecesHTML(st.조각)
+      : st.글 ? tblTextHTML(st.내용 || "")
+      : '<div class="tblwrap"><pre class="tbl">' + esc(st.내용 || "") + "</pre></div>")).join("");
 
   if (r.kind === 1 && r.ps) {
     /* 원문으로 남은 덩이가 섞여 있으면 글자 크기 단추가 있어야 읽을 수 있다 */
@@ -2173,6 +2266,7 @@ function showRec(key) {
   } else {
     h += artBody(r, true);
   }
+  h += soonTHTML();
 
   const sib = RECS.filter(x => x.d === r.d && x.kind === r.kind);
   const at = sib.indexOf(r);

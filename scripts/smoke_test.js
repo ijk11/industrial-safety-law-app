@@ -169,6 +169,57 @@
     ok("별표 열쇠도 번호로", /:b:[^0-9]/.test(t0.key), t0.key);
   }
 
+  /* 공포는 됐지만 아직 시행 안 된 것 — 날짜를 달아 따로 보여야 한다.
+     위험성평가 과태료가 그렇다. 안 보이면 "안 해도 과태료 없다"로 읽힌다. */
+  {
+    const r36 = RECS.find(x => x.kind === 0 && DOCS[x.d].법령명 === "산업안전보건법" && x.no === "제36조");
+    openRec(r36.key, "new"); await wait(500);
+    const box = [...document.querySelectorAll("#rbody .soon")];
+    ok("제36조에 시행 예정 칸이 있음", box.length > 0, box.length + "칸");
+    const all = box.map(e => txt(e)).join(" ");
+    ok("위험성평가 과태료가 돌아옴", /위험성평가를 실시하지 않은 경우/.test(all) && /1,000만원/.test(all),
+       all.slice(0, 70));
+    ok("언제부터인지 적혀 있음", /2027-01-01 시행 예정/.test(txt($$("#rbody .soonhd"))),
+       txt($$("#rbody .soonhd")));
+    /* 오늘 본문과 섞이면 지금 걸리는 줄로 읽는다 */
+    const now = $$("#rbody .art");
+    ok("오늘 본문에는 과태료가 없음",
+       !/1,000만원/.test([...now.childNodes].filter(n => !(n.classList && n.classList.contains("soon")))
+         .map(n => n.textContent || "").join(" ")));
+    history.back(); await wait(350);
+  }
+
+  /* 아직 조문이 없는 것도 자리를 만들어 담는다 */
+  {
+    const soon = RECS.filter(x => x.soon);
+    ok("오늘은 없는 조문도 담김", soon.length === 4,
+       soon.map(x => x.no).join(", ") || "0건");
+    openRec(soon[0].key, "new"); await wait(450);
+    ok("아직 시행 전이라고 밝힘", /아직 시행 전/.test(txt($$("#rbody .rwhen"))), txt($$("#rbody .rwhen")));
+    ok("그 조문의 예정 본문을 보여 줌", !!$$("#rbody .soon"));
+    history.back(); await wait(350);
+  }
+
+  /* 별표에도 예정 몫이 붙는다 (시행령 별표 35 과태료 부과기준) */
+  {
+    const t35 = RECS.find(x => x.kind === 1 && DOCS[x.d].법령명 === "산업안전보건법 시행령" && x.no === "별표 35");
+    openRec(t35.key, "new"); await wait(600);
+    ok("별표에도 시행 예정 칸", !!$$("#rbody .soon") && /2027-01-01/.test(txt($$("#rbody .soonhd"))),
+       txt($$("#rbody .soonhd")));
+    history.back(); await wait(350);
+  }
+
+  /* 그림을 보일 때, 그 그림을 괘선으로 옮겨 적은 덩이는 남기지 않는다 */
+  await type("기준 430");
+  cards()[0].click(); await wait(500);
+  {
+    const body = txt($$("#rbody"));
+    ok("그림과 겹치는 괘선 덩이를 걷어냄", body.indexOf("┌") < 0 && body.indexOf("필요환기량 단위") < 0,
+       body.slice(0, 60));
+    ok("그림은 그대로 보임", !!$$("#rbody a.lawimg img"));
+    history.back(); await wait(350);
+  }
+
   await type("도급인 안전조치");
   ok("여러 낱말 AND 검색", cards().length > 0, cards().length + "건");
 
@@ -606,7 +657,8 @@
     history.back(); await wait(400);
     /* 줄을 갈라 층을 입혀도 원문 글자는 하나도 빠지거나 늘지 않는다.
        그림은 글자가 아니라 그림으로 돌려놓으므로 양쪽에서 똑같이 걷어내고 견준다 */
-    const strip = s => s.replace(/<img\b[^>]*>|<\/img>|〔그림〕/gi, "").replace(/\s/g, "");
+    const strip = s => s.replace(/<img\b[^>]*>[\s\S]*?<\/img>|<img\b[^>]*>|<\/img>|〔그림〕/gi, "")
+                        .replace(/\s/g, "");
     const lost = [];
     for (const r of RECS) {
       const box = document.createElement("div");

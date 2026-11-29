@@ -5,7 +5,10 @@
     python scripts/fetch_laws.py --only 규칙  # 이름에 '규칙'이 들어간 것만
 
 산출물: data/laws/*.json, data/notices/*.json, data/delegations.json
-공용 샘플 계정(OC=test)을 쓰므로, 본인 OC를 발급받았으면 환경변수 LAW_API_OC로 지정한다.
+국가법령정보센터 OPEN API 계정을 환경변수 LAW_API_OC 로 넘긴다 (공용 샘플 OC=test 는 막혔다).
+
+오늘 효력 있는 본문을 기본으로 담고, 이미 공포되어 시행일만 남은 조문은
+`예정` 으로 함께 담는다 — 언제부터 적용되는지 앱이 날짜를 달아 보여 준다.
 """
 import json, os, re, sys, time, urllib.parse, urllib.request
 
@@ -132,6 +135,100 @@ def search(target, name):
         raise SystemExit("[!] 검색 실패: %s (후보 %s)" % (name, [x.get(key) for x in items][:5]))
     exact.sort(key=lambda x: x.get("시행일자", ""), reverse=True)
     return exact[0]
+
+
+def eflaw_versions(name):
+    """그 법령의 시행일 판을 모두 돌려준다 — 앞으로 시행될 것까지 들어 있다.
+       [(시행일자 'YYYYMMDD', 법령일련번호), ...] 를 시행일 차례로."""
+    body = api("lawSearch", "eflaw", query=name, display="100")
+    body = body[list(body)[0]]
+    items = body.get("law") or body.get("eflaw") or []
+    if isinstance(items, dict):
+        items = [items]
+    out = {}
+    for x in items:
+        if norm(x.get("법령명한글")) != norm(name):
+            continue
+        day = str(x.get("시행일자") or "")
+        if len(day) == 8:
+            out[day] = x.get("법령일련번호")
+    return sorted(out.items())
+
+
+# 조문·별표가 '달라졌다'고 볼 때 견주는 알맹이
+JSIG = ("제목", "본문", "항", "참고", "삭제")
+BSIG = ("제목", "내용", "조각", "글")
+
+
+def _sig(x, keys):
+    return json.dumps({k: x.get(k) for k in keys}, ensure_ascii=False, sort_keys=True)
+
+
+def attach_future(doc, name, today):
+    """공포는 되었지만 아직 시행 안 된 조문·별표를 `예정` 으로 붙인다.
+
+    시행일 판을 차례로 받아, 바로 앞 판과 달라진 것만 그 시행일과 함께 적는다.
+    아직 없는 조문은 자리만 만들고 `예정만` 으로 표시한다 — 오늘은 본문이 없다."""
+    vers = [(day, mst) for day, mst in eflaw_versions(name) if day > today]
+    if not vers:
+        return 0
+    jmap = {a["조번호"]: a for a in doc["조문"] if a.get("조번호")}
+    bmap = {t["번호"]: t for t in doc["별표"] if t.get("번호")}
+    jstate = {no: _sig(a, JSIG) for no, a in jmap.items()}
+    bstate = {no: _sig(t, BSIG) for no, t in bmap.items()}
+    n = 0
+    for day, mst in vers:
+        nxt = parse_law(mst, day)
+        when = fmt_date(day)
+        order = [a.get("조번호") for a in nxt["조문"]]
+        for a in nxt["조문"]:
+            no = a.get("조번호")
+            if not no:
+                continue
+            sig = _sig(a, JSIG)
+            if jstate.get(no) == sig:
+                continue
+            jstate[no] = sig
+            tgt = jmap.get(no)
+            if tgt is None:
+                tgt = {"조번호": no, "장": a.get("장", ""), "예정만": True}
+                if a.get("절"):
+                    tgt["절"] = a["절"]
+                # 바로 앞에 있는, 이미 담긴 조문 뒤에 끼워 넣는다
+                at = len(doc["조문"])
+                i = order.index(no)
+                while i > 0:
+                    i -= 1
+                    prev = jmap.get(order[i])
+                    if prev is not None and prev in doc["조문"]:
+                        at = doc["조문"].index(prev) + 1
+                        break
+                doc["조문"].insert(at, tgt)
+                jmap[no] = tgt
+            stage = {k: a[k] for k in JSIG if a.get(k)}
+            stage["시행일"] = when
+            tgt.setdefault("예정", []).append(stage)
+            n += 1
+        for t in nxt["별표"]:
+            no = t.get("번호")
+            if not no:
+                continue
+            sig = _sig(t, BSIG)
+            if bstate.get(no) == sig:
+                continue
+            bstate[no] = sig
+            tgt = bmap.get(no)
+            if tgt is None:
+                tgt = {"번호": no, "제목": t.get("제목", ""), "예정만": True}
+                doc["별표"].append(tgt)
+                bmap[no] = tgt
+            stage = {k: t[k] for k in BSIG if t.get(k)}
+            stage["시행일"] = when
+            tgt.setdefault("예정", []).append(stage)
+            n += 1
+    doc["예정일"] = [fmt_date(d) for d, _ in vers]
+    print("    시행 예정 %d곳 (%s)" % (n, ", ".join(doc["예정일"])))
+    return n
 
 
 def clean(s):
@@ -400,7 +497,9 @@ def main():
             continue
         print("[법령]", name)
         hit = search("law", name)
-        save(parse_law(hit["법령일련번호"], hit.get("시행일자")), "laws")
+        doc = parse_law(hit["법령일련번호"], hit.get("시행일자"))
+        attach_future(doc, name, str(hit.get("시행일자") or ""))
+        save(doc, "laws")
         laws_changed = True
     for name in NOTICES:
         if only and only not in name:

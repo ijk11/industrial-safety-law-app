@@ -6,7 +6,7 @@
 원문 전체를 gzip+base64로 파일 안에 넣고, 앱이 열릴 때 기기 안에서 펼친다.
 산출물: dist/산안법-조문찾기.html
 """
-import base64, collections, gzip, io, json, os, re, sys, unicodedata
+import base64, collections, copy, gzip, io, json, os, re, sys, unicodedata
 import html as html_mod
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -602,6 +602,88 @@ def attach_penalty(docs, corpus):
     return n, dropped
 
 
+# 조문·별표에서 '예정' 단계가 갈아끼우는 자리
+JSIG = ("제목", "본문", "항", "참고", "삭제")
+BSIG = ("제목", "내용", "조각", "글")
+
+
+def future_at(docs, day):
+    """그 날짜에 효력이 있을 모습으로 조문·별표를 바꾼 사본을 만든다.
+       단계는 그 날짜까지 차례로 덮어쓴다. 단계에 없는 자리는 지워진 것이다."""
+    out = copy.deepcopy(docs)
+    for d in out:
+        for a in d.get("조문") or []:
+            for st in a.get("예정") or []:
+                if st["시행일"] <= day:
+                    for k in JSIG:
+                        if k in st:
+                            a[k] = st[k]
+                        else:
+                            a.pop(k, None)
+            a.pop("예정", None)
+            a.pop("예정만", None)
+        for t in d.get("별표") or []:
+            for st in t.get("예정") or []:
+                if st["시행일"] <= day:
+                    for k in BSIG:
+                        if k in st:
+                            t[k] = st[k]
+                        else:
+                            t.pop(k, None)
+            t.pop("예정", None)
+            t.pop("예정만", None)
+    return out
+
+
+def future_days(docs):
+    out = set()
+    for d in docs:
+        for a in d.get("조문") or []:
+            for st in a.get("예정") or []:
+                out.add(st["시행일"])
+        for t in d.get("별표") or []:
+            for st in t.get("예정") or []:
+                out.add(st["시행일"])
+    return sorted(out)
+
+
+def attach_future_penalty(docs, corpus):
+    """아직 시행 안 된 벌칙·과태료를 `벌예정` 으로 붙인다.
+
+    오늘 벌칙이 없다고 비워 두면 「위험성평가를 안 해도 과태료가 없다」로 읽힌다.
+    실제로는 2027-01-01 부터 1천만원이다. 그래서 그 날짜의 모습으로 한 번 더 캐서,
+    오늘과 달라지는 조문에 '언제부터'를 달아 둔다. 가장 이른 날짜만 적는다."""
+    days = future_days(docs)
+    if not days:
+        return 0
+    cur = {(d["법령명"], a.get("조번호")): json.dumps(a.get("벌"), ensure_ascii=False, sort_keys=True)
+           for d in docs for a in d.get("조문") or []}
+    pristine = copy.deepcopy(docs)
+    for d in pristine:
+        for a in d.get("조문") or []:
+            a.pop("벌", None)
+    done, n = set(), 0
+    for day in days:
+        fdocs = future_at(pristine, day)
+        attach_penalty(fdocs, corpus)
+        for fd in fdocs:
+            for fa in fd.get("조문") or []:
+                key = (fd["법령명"], fa.get("조번호"))
+                if key in done or not fa.get("벌"):
+                    continue
+                if json.dumps(fa["벌"], ensure_ascii=False, sort_keys=True) == cur.get(key):
+                    continue
+                for d in docs:
+                    if d["법령명"] != fd["법령명"]:
+                        continue
+                    for a in d.get("조문") or []:
+                        if a.get("조번호") == fa.get("조번호"):
+                            a["벌예정"] = {"시행일": day, "벌": fa["벌"]}
+                            done.add(key)
+                            n += 1
+    return n
+
+
 def slim(docs):
     """앱이 쓰지 않는 필드를 덜어내고, 별표를 읽기 좋은 꼴로 바꾼다."""
     from delegation import attach
@@ -620,8 +702,9 @@ def slim(docs):
     hit, dropped = attach_penalty(docs, corpus)
     print("벌칙·과태료를 붙인 조문 %d개%s" % (
         hit, (" (법에 없는 조 %d건은 건너뜀)" % len(dropped)) if dropped else ""))
+    print("아직 시행 안 된 벌칙·과태료를 붙인 조문 %d개" % attach_future_penalty(docs, corpus))
     keep_doc = {"법령명", "약칭", "법령구분", "법령번호", "소관부처", "공포일", "시행일", "링크",
-                "수집일", "조문", "별표", "약호", "단계", "군", "계"}
+                "수집일", "조문", "별표", "약호", "단계", "군", "계", "예정일"}
     for d in docs:
         # 언제 받아온 원문인지는 앱이 화면에 보여 줘야 한다. 출처 문자열에서 날짜만 빼 둔다.
         m = re.search(r"수집일\s*(\d{4}-\d{2}-\d{2})", d.get("출처") or "")
@@ -643,17 +726,21 @@ def slim(docs):
         if "별표" in d:
             d["별표"] = [b for b in d["별표"] if b["번호"].startswith("별표")]
         for b in d.get("별표", []):
-            b["내용"] = "\n".join(l.rstrip() for l in b["내용"].split("\n")).strip("\n")
-            kind, text = convert(b["내용"])
-            if kind == "글":
-                b["내용"], b["글"] = join(text.split(NL), corpus), 1
-                continue
-            pieces = split_table(text, corpus)
-            if pieces:
-                b["조각"] = pieces
-                b.pop("내용", None)
-            else:
-                b["내용"] = text
+            # 오늘 몫과 시행 예정 몫을 똑같이 다듬는다 — 예정도 표로 보여야 한다
+            for slot in [b] + list(b.get("예정") or []):
+                if not slot.get("내용"):
+                    continue
+                slot["내용"] = "\n".join(l.rstrip() for l in slot["내용"].split("\n")).strip("\n")
+                kind, text = convert(slot["내용"])
+                if kind == "글":
+                    slot["내용"], slot["글"] = join(text.split(NL), corpus), 1
+                    continue
+                pieces = split_table(text, corpus)
+                if pieces:
+                    slot["조각"] = pieces
+                    slot.pop("내용", None)
+                else:
+                    slot["내용"] = text
     return docs
 
 
