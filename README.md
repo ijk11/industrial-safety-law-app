@@ -310,7 +310,7 @@ scripts/delegation.py       위임 연결 자료 수집 및 빌드 때 원문 �
 scripts/app_template.html   앱 본체 — PWA와 단일 HTML 두 갈래로 구워진다
 scripts/build_app.py        단일 HTML 한 개로 굽기 (dist/)
 scripts/preview.py          PC에서 web/ 열어 보기
-scripts/verify.py           파서·데이터 30개·브라우저 445개 검사 (+ shots/ 화면 저장)
+scripts/verify.py           파서·데이터·검사 서버 31개·브라우저 445개 검사 (+ shots/ 화면 저장)
 scripts/pwa_smoke_test.js   iPhone 설치 안내 중복·비교 원문 단추 가림 회귀 검사
 web/                        올리면 되는 결과물
 ```

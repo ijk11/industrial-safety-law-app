@@ -7,7 +7,7 @@
 크롬을 화면 없이 띄워 검색·조문 열기·인용 이동·별표·목차·책갈피까지 눌러 본다.
 법령을 다시 받은 뒤에는 이걸 돌려 깨진 데가 없는지 보면 된다.
 """
-import functools, http.server, io, os, re, shutil, socketserver, subprocess, sys, tempfile, threading, html
+import functools, http.server, io, os, re, shutil, subprocess, sys, tempfile, threading, html
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WEB = os.path.join(ROOT, "web")
@@ -59,8 +59,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
 
 def serve():
-    socketserver.TCPServer.allow_reuse_address = True
-    httpd = socketserver.TCPServer(("127.0.0.1", PORT), functools.partial(Handler, directory=WEB))
+    # 브라우저가 미리 열어 둔 연결에서 기다리더라도 다른 파일을 받을 수 있어야 한다.
+    httpd = http.server.ThreadingHTTPServer(("127.0.0.1", PORT), functools.partial(Handler, directory=WEB))
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
     return httpd
 
@@ -87,7 +87,7 @@ def main():
     sys.stdout.reconfigure(encoding="utf-8")
     # API 형식·항호 문맥을 잘못 풀면 클릭은 되면서 엉뚱한 조문으로 간다.
     # 브라우저 검사에 앞서 위임 자료 파서도 같은 배포 관문에서 검사한다.
-    for test in ("test_delegation.py", "test_layout.py", "test_changes.py", "test_comparisons.py", "test_industry_rules.py"):
+    for test in ("test_delegation.py", "test_layout.py", "test_changes.py", "test_comparisons.py", "test_industry_rules.py", "test_verify_server.py"):
         check = subprocess.run([sys.executable, os.path.join(ROOT, "scripts", test)])
         if check.returncode:
             return check.returncode
