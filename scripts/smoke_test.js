@@ -706,14 +706,53 @@
   document.querySelector('nav.tabs button[data-tab="adv"]').click(); await wait(450);
   ok("기타 탭으로 건너오면 첫 화면", !$$("#advback"));
 
-  /* 다만 이미 그 탭에 있으면 그대로 둔다. 보던 결과가 잘못 눌러 날아가면 더 나쁘다 */
+  /* 같은 탭을 다시 눌러도 그 탭의 최초 화면으로 돌아간다. */
   document.querySelector('nav.tabs button[data-tab="search"]').click(); await wait(350);
   await type("추락");
-  const keep = cards().length;
+  $$('.chip[data-g="지침"]').click(); await wait(100);
   document.querySelector('nav.tabs button[data-tab="search"]').click(); await wait(350);
-  ok("같은 탭을 눌러도 검색어가 남음", $$("#q").value === "추락" && cards().length === keep,
-     $$("#q").value + " · " + cards().length + "건");
-  await type("");
+  ok("검색 탭 재클릭으로 최초 화면", $$("#q").value === "" && !!$$("#v-search .features"));
+  ok("검색 초기화는 필터도 전체로", filter === "전체" && $$('.chip[data-g="전체"]').getAttribute("aria-pressed") === "true");
+  ok("검색 초기화는 검색 결과와 강조를 비움", !hits.length && !hitDocs.length && !hlToks.length && !$$("#clear.on"));
+
+  document.querySelector('nav.tabs button[data-tab="index"]').click();
+  document.querySelector('#v-index [data-doc]').click();
+  document.querySelector('nav.tabs button[data-tab="index"]').click();
+  ok("목차 탭 재클릭으로 법령 목록", idxDoc === null && !$$("#idxback") && document.querySelectorAll('#v-index .row').length === DOCS.length);
+
+  document.querySelector('nav.tabs button[data-tab="adv"]').click();
+  $$('#v-adv [data-adv-go="scale"]').click();
+  document.querySelector('[data-industry-group="manufacturing"]').click();
+  const homeIndustry = $$('#industrychoice'); homeIndustry.value = 'food'; homeIndustry.dispatchEvent(new Event('change'));
+  document.querySelector('nav.tabs button[data-tab="adv"]').click();
+  ok("기타 탭 재클릭으로 메뉴 첫 화면", advPage === null && !$$("#advback") && !!$$('#v-adv [data-adv-go="changes"]'));
+  ok("기타 초기화는 업종 선택도 비움", !scaleGroup && !scaleIndustry && !scaleOffice && !scaleHazard && !scaleOtherLaw);
+
+  $$('#v-adv [data-adv-go="changes"]').click();
+  document.querySelector('[data-change-kind="recent"]').click();
+  document.querySelector('[data-change-day]').click();
+  $$('#home').click();
+  ok("프로그램명으로 최초 검색 화면", curTab() === "search" && !$$("#q").value && !!$$('#v-search .features') && $$("#reader").hidden);
+  ok("프로그램명은 변경 날짜·시기 선택도 초기화", !changeDay && !changeDoc && changeKind === "upcoming");
+  ok("프로그램명은 키보드로 누를 수 있는 버튼", $$('#home').tagName === 'BUTTON' && /검색 화면/.test($$('#home').getAttribute('aria-label')));
+  const homeStep = history.state.i;
+  $$('#home').click(); document.querySelector('nav.tabs button[data-tab="search"]').click();
+  ok("최초 화면 반복 클릭은 뒤로가기 단계를 늘리지 않음", history.state.i === homeStep);
+
+  await type('지게차'); $$('#home').click();
+  history.back(); await wait(300);
+  ok("프로그램명 이동 후 뒤로가면 이전 검색 복원", curTab() === 'search' && $$('#q').value === '지게차' && cards().length > 0);
+  $$('#home').click();
+
+  $$('#q').value = '추락'; $$('#q').dispatchEvent(new Event('input', {bubbles:true}));
+  document.querySelector('nav.tabs button[data-tab="index"]').click(); await wait(400);
+  ok("검색 예약 중 목차를 눌러도 목차 첫 화면 유지", curTab() === 'index' && idxDoc === null && !$$("#q").value);
+  $$('#q').value = '교육'; $$('#q').dispatchEvent(new Event('input', {bubbles:true}));
+  document.querySelector('nav.tabs button[data-tab="adv"]').click(); await wait(400);
+  ok("검색 예약 중 기타를 눌러도 메뉴 첫 화면 유지", curTab() === 'adv' && !advPage && !$$("#q").value);
+  $$('#q').value = '안전'; $$('#q').dispatchEvent(new Event('input', {bubbles:true}));
+  $$('#home').click(); await wait(400);
+  ok("검색 예약 중 프로그램명을 눌러도 최초 검색 유지", curTab() === 'search' && !$$("#q").value && !hits.length);
 
   // 법령 판 — 언제 받아온 원문인지 밝히는 칸
   const stamp = txt($$("#stamp"));
