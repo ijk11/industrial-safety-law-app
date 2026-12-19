@@ -36,8 +36,9 @@ jobs:
       # build_pwa.py 가 기기별 splash 목록을 읽으려고 build_splash 를 import 하는데,
       # 그 파일이 맨 위에서 PIL 을 불러온다. 그림을 새로 그리지는 않는다
       # (아이콘·splash·글꼴은 이미 web/ 에 구워져 저장소에 들어 있다).
-      - name: Pillow 설치
-        run: pip install --disable-pip-version-check pillow
+      # 브라우저 검사는 DevTools로 결과를 읽는다.
+      - name: 빌드·검사 의존성 설치
+        run: pip install --disable-pip-version-check -r scripts/requirements-test.txt
 
       - name: 앱 굽기
         run: python scripts/build_pwa.py

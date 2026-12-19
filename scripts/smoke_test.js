@@ -1,7 +1,10 @@
 (async () => {
   const out = [];
   const wait = ms => new Promise(r => setTimeout(r, ms));
-  const ok = (name, cond, extra) => out.push((cond ? "PASS " : "FAIL ") + name + (extra ? " :: " + extra : ""));
+  const ok = (name, cond, extra) => {
+    out.push((cond ? "PASS " : "FAIL ") + name + (extra ? " :: " + extra : ""));
+    window.__testProgress = { count: out.length, name };
+  };
   const $$ = s => document.querySelector(s);
   const type = async (v) => {
     const q = $$("#q"); q.value = v;

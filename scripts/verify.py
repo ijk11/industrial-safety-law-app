@@ -7,7 +7,7 @@
 크롬을 화면 없이 띄워 검색·조문 열기·인용 이동·별표·목차·책갈피까지 눌러 본다.
 법령을 다시 받은 뒤에는 이걸 돌려 깨진 데가 없는지 보면 된다.
 """
-import functools, http.server, io, os, re, shutil, subprocess, sys, tempfile, threading, html
+import functools, http.server, io, os, re, shutil, subprocess, sys, tempfile, threading
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WEB = os.path.join(ROOT, "web")
@@ -94,6 +94,7 @@ def main():
     if not os.path.exists(os.path.join(WEB, "index.html")):
         raise SystemExit("web/index.html 이 없습니다. python scripts/build_pwa.py 를 먼저 돌리세요.")
     chrome = find_chrome()
+    from browser_check import check_page
     httpd = serve()
     tmp = tempfile.mkdtemp(prefix="oshverify")
     made = []
@@ -106,16 +107,11 @@ def main():
         for name, script, options in suites:
             with io.open(os.path.join(ROOT, "scripts", script), encoding="utf-8") as f:
                 made.append(make_page(name, f.read()))
-            p = subprocess.run([chrome, "--headless=new", "--disable-gpu", "--no-sandbox",
-                                "--user-data-dir=" + os.path.join(tmp, name),
-                                "--virtual-time-budget=300000", "--dump-dom"] + options +
-                               ["http://127.0.0.1:%d/__%s.html" % (PORT, name)],
-                               stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=300)
-            body = p.stdout.decode("utf-8", errors="replace")
-            m = re.search(r'<pre id="testout">(.*?)</pre>', body, re.S)
-            if not m:
-                raise SystemExit("%s 시험이 끝나지 않았습니다. web/ 을 브라우저로 직접 열어 확인해 보세요." % name)
-            lines.extend(html.unescape(m.group(1)).splitlines())
+            print("\n%s 브라우저 검사 시작" % name, flush=True)
+            result = check_page(chrome, os.path.join(tmp, name),
+                                "http://127.0.0.1:%d/__%s.html" % (PORT, name), options)
+            lines.extend(result.splitlines())
+            print("%s 검사 결과 %d개 수신" % (name, len(result.splitlines())), flush=True)
         for l in lines:
             print(("  " if l.startswith("PASS") else "! ") + l)
         fails = [l for l in lines if l.startswith("FAIL")]

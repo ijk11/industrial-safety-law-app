@@ -179,6 +179,7 @@ python scripts/build_pwa.py      # 앱 굽기               → web/
 기능을 더하면 여기에도 검사를 더한다:
 
 ```bash
+pip install -r scripts/requirements-test.txt
 python scripts/verify.py --shots   # 크롬을 화면 없이 띄워 눌러 보고 화면도 찍는다
 ```
 
