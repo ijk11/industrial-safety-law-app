@@ -67,6 +67,7 @@ header.top{
   margin:0;font-family:var(--font-serif);font-weight:700;
   font-size:16px;letter-spacing:-.01em
 }
+.mark img{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}
 .brand .stamp{
   margin-left:auto;font-size:11.5px;color:var(--ink-2);letter-spacing:.01em;
   white-space:nowrap;font-variant-numeric:tabular-nums
@@ -118,6 +119,99 @@ mark{background:var(--mark);color:var(--mark-ink);border-radius:2px;padding:0 1p
 .empty b{display:block;color:var(--ink-2);font-family:var(--font-serif);font-size:15px;margin-bottom:6px}
 
 /* ---------- 첫 화면 ---------- */
+.homeintro{margin:17px 2px 10px}
+.homeintro h2{margin:0;font-family:var(--font-serif);font-size:21px;letter-spacing:-.03em}
+.homeintro p{margin:3px 0 0;color:var(--ink-3);font-size:12px}
+.features{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.feature{display:flex;flex-direction:column;align-items:flex-start;min-width:0;text-align:left;
+  border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:11px 10px;gap:6px}
+.feature:active{background:var(--surface-2)}
+.feature .fi{display:grid;place-items:center;width:26px;height:26px;border-radius:7px;
+  color:var(--accent);background:var(--accent-soft)}
+.feature svg{width:17px;height:17px;flex:none}
+.feature .ft{font-size:13.5px;line-height:1.45;font-weight:700;letter-spacing:-.02em}
+.feature .fd{font-size:10.5px;color:var(--ink-3);line-height:1.5}
+.feature.primary{grid-column:1/-1;position:relative;overflow:hidden;padding:16px;
+  border-color:var(--accent);background:var(--accent);color:var(--accent-ink);gap:6px}
+.feature.primary .eyebrow{font-size:10.5px;font-weight:700;letter-spacing:.07em;opacity:.8}
+.feature.primary .ft{font-family:var(--font-serif);font-size:19px;padding-right:24px}
+.feature.primary .fd{color:inherit;font-size:12px;opacity:.88}
+.feature.primary .fgo{display:flex;align-items:center;gap:6px;margin-top:4px;font-size:12px;font-weight:600}
+.feature.primary>.fi{position:absolute;right:15px;top:16px;background:transparent;color:inherit;opacity:.7}
+.feature.primary:active{opacity:.9}
+.changesummary{margin:0 0 15px;font-size:12.5px;color:var(--ink-3);line-height:1.75}
+.changesummary strong{display:block;margin:4px 0;color:var(--ink);font-family:var(--font-serif);font-size:22px}
+.changecontrols{display:flex;align-items:center;gap:10px;margin:0 0 16px}
+.changecontrols label{font-size:12px;color:var(--ink-3);flex:none}
+.changecontrols select{flex:1;min-width:0;max-width:100%;font:inherit;font-size:13px;color:var(--ink);
+  background:var(--surface);border:1px solid var(--line-2);border-radius:9px;padding:10px 8px}
+.changedate{display:flex;align-items:baseline;gap:7px;margin:21px 2px 8px;font-size:12px;font-weight:700;
+  color:var(--accent);font-variant-numeric:tabular-nums}
+.changedate small{font-size:11px;font-weight:400;color:var(--ink-3)}
+.changecard .doc{display:block;color:var(--ink-3);font-size:11.5px;margin-bottom:5px}
+.changecard .snip{-webkit-line-clamp:2}
+.changenote{margin:18px 0 0;padding:12px 14px;border:1px solid var(--line);border-radius:10px;
+  color:var(--ink-3);font-size:11.5px;line-height:1.8}
+.changetag{font-size:10px;color:var(--warn);border:1px solid var(--line-2);border-radius:5px;padding:2px 5px}
+.changeseg{margin-top:16px}
+.datecards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.datecard{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-width:0;padding:13px 12px;
+  border:1px solid var(--line);border-radius:12px;background:var(--surface);text-align:left}
+.datecard:active{background:var(--surface-2)}
+.datecard .dctype{font-size:10.5px;font-weight:600;color:var(--accent)}
+.datecard .dcdate{font-family:var(--font-serif);font-size:19px;line-height:1.5;font-weight:700;font-variant-numeric:tabular-nums}
+.datecard .dccount{font-size:12px;font-weight:700;color:var(--ink-2)}
+.datecard .dclaws{font-size:11px;line-height:1.65;color:var(--ink-3);display:-webkit-box;
+  -webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.datecard .dcgo{display:flex;align-items:center;gap:5px;margin-top:auto;padding-top:5px;font-size:11px;color:var(--accent)}
+.comparetop .doc{font-size:12px;color:var(--ink-3);margin:0 0 5px}
+.comparetop h2{font-family:var(--font-serif);font-size:19px;line-height:1.5;margin:0 0 7px}
+.comparetop .when{font-size:12px;color:var(--accent);font-weight:700}
+.comparetools{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin:15px 0}
+.comparetools select{max-width:100%;min-width:0;border:1px solid var(--line-2);border-radius:8px;
+  padding:8px;background:var(--surface);color:var(--ink);font:inherit;font-size:12px}
+.comparetools label{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink-2)}
+.comparetools input{width:17px;height:17px;accent-color:var(--accent)}
+.comparehint{margin:12px 0;font-size:11.5px;color:var(--ink-3);line-height:1.7}
+.comparehead,.comparerow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.comparehead{position:sticky;top:calc(93px + env(safe-area-inset-top));z-index:3;border:1px solid var(--line-2);border-radius:10px 10px 0 0;
+  background:var(--surface-2);font-size:12px;font-weight:700}
+.comparehead>div{padding:10px}.comparehead>div+div{border-left:1px solid var(--line-2)}
+.comparehead small{display:block;font-weight:400;color:var(--ink-3);font-size:10.5px}
+.comparerows{border:1px solid var(--line-2);border-top:0;border-radius:0 0 10px 10px;overflow:hidden}
+.comparerow+.comparerow{border-top:1px solid var(--line)}
+.comparerow>div{min-width:0;padding:11px 9px;white-space:pre-wrap;word-break:normal;overflow-wrap:anywhere;
+  font-size:12.5px;line-height:1.85;background:var(--surface)}
+.comparerow>div+div{border-left:1px solid var(--line-2)}
+.comparerow.equal>div{color:var(--ink-3);background:var(--ground)}
+.comparerow del{color:var(--danger);background:color-mix(in srgb,var(--danger) 10%,var(--surface));text-decoration-thickness:1px}
+.comparerow ins{color:var(--accent);background:var(--accent-soft);text-decoration:underline;text-underline-offset:3px}
+.comparevoid{color:var(--ink-3);font-size:11.5px}
+.comparesources{display:flex;gap:12px;margin:13px 0;font-size:11.5px}
+.comparesources a{flex:1;color:var(--accent);text-decoration:none;padding:8px;border:1px solid var(--line);border-radius:8px;text-align:center}
+.compareopen{margin-top:16px;width:100%;padding:11px;border:1px solid var(--line-2);border-radius:9px;background:var(--surface);font-size:13px;color:var(--accent);font-weight:600}
+.penintro{margin:15px 1px 14px}.penintro h2{font-family:var(--font-serif);font-size:21px;margin:0 0 5px}
+.penintro p{font-size:12px;color:var(--ink-3);margin:0;line-height:1.75}
+.pentypes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pentype{display:flex;flex-direction:column;align-items:flex-start;gap:5px;border:1px solid var(--line);border-radius:12px;
+  padding:13px 12px;text-align:left;background:var(--surface);min-width:0}
+.pentype:active{background:var(--surface-2)}
+.pentype .kind{color:var(--accent);font-size:10px;font-weight:700}
+.pentype .name{font-size:14px;font-weight:700}.pentype .desc{font-size:11px;color:var(--ink-3);line-height:1.6}
+.penback{color:var(--accent);padding:10px 0;font-size:12px;font-weight:600}
+.penrefs{margin:12px 0;padding:13px;border:1px solid var(--line);border-radius:11px;background:var(--surface)}
+.penrefs h3{font-size:14px;margin:0 0 5px}.penrefs p{font-size:12px;line-height:1.8;color:var(--ink-2);margin:0 0 8px}
+.industryheading{margin:20px 1px 12px;font-size:14px;color:var(--ink-2)}
+.industryoptions,.industryscope{margin:12px 0 17px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.industryoptions summary,.industryscope summary{font-size:12.5px;font-weight:600;color:var(--accent);cursor:pointer}
+.industryoptions>label{display:flex;align-items:flex-start;gap:7px;font-size:12px;line-height:1.75;color:var(--ink-2);margin-top:12px}
+.industryoptions input{flex:none;width:17px;height:17px;accent-color:var(--accent);margin-top:2px}
+.industryoptions p{font-size:11.5px;color:var(--ink-3);line-height:1.75}
+.industryoptions .changecontrols{margin:12px 0 6px}.industryoptions .refs{margin-top:10px}
+.industryscope .penrefs{padding:12px 0;margin-bottom:0;border:0;border-top:1px solid var(--line);border-radius:0}
+@media(min-width:600px){.comparerow>div{font-size:14px;padding:14px}.pentype{padding:16px}}
+@media(min-width:600px){.feature:not(.primary){padding:14px}.feature .ft{font-size:15px}
+  .feature .fd{font-size:11.5px}.feature.primary .ft{font-size:22px}}
 .sec{margin:18px 0 8px;font-size:11px;letter-spacing:.09em;color:var(--ink-3);font-weight:700}
 .verbox{background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:2px 13px}
 .verline{display:flex;gap:12px;align-items:baseline;padding:10px 0;border-bottom:1px solid var(--line)}
@@ -470,7 +564,7 @@ nav.tabs svg{width:20px;height:20px}
 </style>
 
 <div id="boot"><div class="in">
-  <div class="mark">安</div>
+  <div class="mark"><img src="__APP_ICON__" alt="산안법 앱 아이콘"></div>
   <h2>법령 원문 준비 중</h2>
   <p>본문 전체를 기기 안에서 펼치고 있습니다. 처음 한 번만 걸립니다.</p>
   <div class="bar"><i></i></div>
@@ -479,7 +573,7 @@ nav.tabs svg{width:20px;height:20px}
 <div id="app" hidden>
   <header class="top">
     <div class="brand">
-      <div class="mark">安</div>
+      <div class="mark"><img src="__APP_ICON__" alt="산안법 앱 아이콘"></div>
       <h1>산안법 조문 찾기</h1>
       <span class="stamp" id="stamp"></span>
       <button class="themebtn" id="theme" title="밝기 전환" aria-label="밝기 전환">
@@ -976,100 +1070,88 @@ function clearHL() {
    흩어져 있어 한 번에 보기 어렵다. 여기 모아 두되 **근거를 반드시 함께 단다** —
    이 표는 정리한 것이고, 효력은 원문에 있다.
 
-   한 의무가 업종에 따라 50·100·300명으로 갈리면 **가장 낮은 기준** 칸에 놓고
-   갈리는 사정을 주석으로 밝힌다. 높은 칸에만 두면 해당하는데도 못 보고 지나친다.
-   건설공사는 사람 수가 아니라 공사금액이 기준이라 따로 묶었다.
+   업종·세부 업종과 사업장 조건을 먼저 고른 뒤 실제 기준을 적용한다.
+   건설공사는 일반·토목·관계수급인·발주자를 구별하고 금액·인원 기준을 함께 본다.
 
    근거는 [법령명, 조문번호] 로 적고 화면에서 실제 조문을 찾아 잇는다. 법이 개정돼
    번호가 바뀌면 이어지지 않으므로, 스모크 테스트가 전부 이어지는지 지킨다. */
 const LAW_ = "산업안전보건법", DEC_ = "산업안전보건법 시행령", RUL_ = "산업안전보건법 시행규칙";
 
-const SCALE = [
-  { n: "5명 미만", tone: "off", note: "아래 것들이 오히려 빠진다", items: [
-    { 일: "법의 일부가 적용되지 않음",
-      근거: [[DEC_, "제2조"], [DEC_, "별표 1"]],
-      빠짐: [
-        ["제2장 제1절 안전보건관리체제 (제14조~제24조)",
-         "이사회 보고, 안전보건관리책임자·관리감독자·안전관리자·보건관리자·안전보건관리담당자·산업보건의 선임, 산업안전보건위원회"],
-        ["제2장 제2절 안전보건관리규정 (제25조~제28조)",
-         "안전보건관리규정의 작성·변경 절차와 준수 의무"],
-        ["제3장 안전보건교육 (제29조~제33조)",
-         "정기·채용 시·작업내용 변경 시 교육. 다만 제29조제3항의 유해위험작업 추가교육은 그대로 적용된다"],
-        ["제47조 안전보건진단", "고용노동부장관의 안전보건진단 명령"],
-        ["제49조 안전보건개선계획의 수립·시행 명령", "개선계획 수립·시행 명령"],
-        ["제50조 안전보건개선계획서의 제출 등", "개선계획서 제출·심사와 준수 의무"],
-        ["제159조 영업정지의 요청 등", "관계 행정기관에 대한 영업정지 요청"]
-      ] }
-  ]},
-  { n: "10명 이상", items: [
-    { 일: "휴게시설 설치·관리기준 준수",
-      주: "전화 상담원·요양보호사·배달원 등 정해진 직종의 상시근로자가 2명 이상인 10~20명 사업장 (건설업 제외)",
-      근거: [[LAW_, "제128조의2"], [DEC_, "제96조의2"]] }
-  ]},
-  { n: "20명 이상", items: [
-    { 일: "안전보건관리담당자 선임",
-      주: "20명 이상 50명 미만 · 제조업, 임업, 하수·폐수 및 분뇨 처리업, 폐기물 수집·운반·처리 및 원료 재생업만",
-      근거: [[LAW_, "제19조"], [DEC_, "제24조"]] },
-    { 일: "휴게시설 설치·관리기준 준수",
-      주: "관계수급인 근로자를 포함해 20명 이상 · 건설업은 총공사금액 20억원 이상",
-      근거: [[LAW_, "제128조의2"], [DEC_, "제96조의2"]] }
-  ]},
-  { n: "50명 이상", tone: "key", items: [
-    { 일: "안전보건관리책임자 선임",
-      주: "업종에 따라 갈린다 — 제조업·광업 등 50명 / 농업·어업·소프트웨어 등 300명 / 그 밖의 사업 100명 / 건설업 공사금액 20억원",
-      근거: [[LAW_, "제15조"], [DEC_, "제14조"], [DEC_, "별표 2"]] },
-    { 일: "안전관리자 선임",
-      주: "별표 3의 사업 50명 이상 500명 미만이면 1명 · 건설업은 공사금액 50억원 이상(관계수급인 100억원)",
-      근거: [[LAW_, "제17조"], [DEC_, "제16조"], [DEC_, "별표 3"]] },
-    { 일: "보건관리자 선임",
-      주: "별표 5의 사업 50명 이상 500명 미만이면 1명 · 건설업은 공사금액 800억원 이상",
-      근거: [[LAW_, "제18조"], [DEC_, "제20조"], [DEC_, "별표 5"]] },
-    { 일: "산업안전보건위원회 구성·운영",
-      주: "업종에 따라 갈린다 — 토사석 광업·제조업 등 50명 / 농업·어업·소프트웨어 등 300명 / 그 밖의 사업 100명 / 건설업 공사금액 120억원",
-      근거: [[LAW_, "제24조"], [DEC_, "제34조"], [DEC_, "별표 9"]] },
-    { 일: "안전보건총괄책임자 지정 (도급한 경우)",
-      주: "관계수급인 근로자를 포함해 센다 — 선박·보트 건조업, 1차 금속 제조업, 토사석 광업은 50명 / 그 밖은 100명 / 건설업 총공사금액 20억원",
-      근거: [[LAW_, "제62조"], [DEC_, "제52조"]] }
-  ]},
-  { n: "100명 이상", items: [
-    { 일: "안전보건관리규정 작성",
-      주: "농업·어업·소프트웨어 개발 및 공급업·금융 및 보험업 등은 300명 이상",
-      근거: [[LAW_, "제25조"], [RUL_, "제25조"], [RUL_, "별표 2"]] }
-  ]},
-  { n: "300명 이상", items: [
-    { 일: "안전관리자 전담 (다른 업무를 겸할 수 없다)",
-      주: "건설업은 공사금액 120억원 이상(토목공사업 150억원 이상)",
-      근거: [[LAW_, "제17조"], [DEC_, "제16조"]] },
-    { 일: "보건관리자 전담 (다른 업무를 겸할 수 없다)",
-      근거: [[LAW_, "제18조"], [DEC_, "제20조"]] }
-  ]},
-  { n: "500명 이상", items: [
-    { 일: "대표이사의 안전·보건에 관한 계획 수립 → 이사회 보고·승인",
-      주: "시공능력 순위 상위 1천위 이내 건설회사도 규모와 상관없이 해당한다",
-      근거: [[LAW_, "제14조"], [DEC_, "제13조"]] }
-  ]}
-];
+const INDUSTRY_RULES = __INDUSTRY_RULES__;
+let scaleGroup = "", scaleIndustry = "", scaleOffice = false, scaleOtherLaw = "", scaleHazard = false;
 
-/* 건설공사는 사람 수가 아니라 공사금액으로 갈린다 */
-const SCALE_C = [
-  { n: "20억원 이상", items: [
-    { 일: "안전보건관리책임자 선임", 근거: [[DEC_, "제14조"], [DEC_, "별표 2"]] },
-    { 일: "안전보건총괄책임자 지정", 주: "관계수급인의 공사금액을 포함한 총공사금액", 근거: [[DEC_, "제52조"]] },
-    { 일: "휴게시설 설치·관리기준 준수", 근거: [[DEC_, "제96조의2"]] }
-  ]},
-  { n: "50억원 이상", items: [
-    { 일: "안전관리자 선임", 주: "관계수급인은 100억원 이상 · 120억원 미만이면 1명", 근거: [[DEC_, "제16조"], [DEC_, "별표 3"]] },
-    { 일: "안전보건조정자 선임", 주: "2개 이상 건설공사를 분리 발주한 경우, 각 공사금액의 합이 50억원 이상", 근거: [[LAW_, "제68조"], [DEC_, "제56조"]] }
-  ]},
-  { n: "120억원 이상", items: [
-    { 일: "노사협의체 설치·운영", 주: "토목공사업은 150억원 이상", 근거: [[LAW_, "제75조"], [DEC_, "제63조"]] },
-    { 일: "안전관리자 전담", 주: "토목공사업은 150억원 이상", 근거: [[DEC_, "제16조"]] },
-    { 일: "산업안전보건위원회 구성·운영", 근거: [[DEC_, "제34조"], [DEC_, "별표 9"]] }
-  ]},
-  { n: "800억원 이상", items: [
-    { 일: "보건관리자 선임", 근거: [[DEC_, "제20조"], [DEC_, "별표 5"]] }
-  ]}
-];
+function industryProfile(id) {
+  const p = INDUSTRY_RULES.profiles.find(p => p.id === id);
+  return p ? { ...INDUSTRY_RULES.defaults, ...p } : null;
+}
+
+/* 값이 없는 업종에 안전·보건관리자 의무를 일괄 부여하지 않는다.
+   적용 제외·별도 요건을 먼저 반영하고, 각 항목의 근거와 범위를 함께 보여 준다. */
+function industryModel(p, options = {}) {
+  const model = { people: [], cost: [], notes: [], needsSpecial: !!p.special && !options.otherLaw && !options.office };
+  const add = (unit, at, id, title, detail, refs) => model[unit].push({ at, id, title, detail, refs });
+  const refs = (...rows) => rows;
+  const chapter = options.office || p.exemption !== "none";
+  const other = options.otherLaw === "yes";
+  const baseRefs = [[DEC_, "제2조"], [DEC_, "별표 1"]];
+  if (p.manual) return { ...model, manual: true };
+  if (model.needsSpecial) return model;
+  if (p.owner) {
+    add("cost", 50, "ledger", "기본·설계·공사안전보건대장 확인", "총공사금액 50억원 이상 건설공사의 발주자 · 단계별 작성·확인 의무", refs([LAW_, "제67조"], [DEC_, "제55조"]));
+    add("cost", 50, "adjuster", "안전보건조정자 선임·지정", "2개 이상 공사를 분리 발주하고, 각 공사금액의 합계가 50억원 이상인 경우", refs([LAW_, "제68조"], [DEC_, "제56조"]));
+    return model;
+  }
+  model.notes.push({ title: "휴게시설 설치와 규모 기준", text: "근로자를 위한 휴게시설 설치 의무와 설치·관리기준의 적용 대상 규모는 구분합니다.", refs: [[LAW_, "제128조의2"], [DEC_, "제96조의2"]] });
+  if (["public_field", "school_field"].includes(p.id)) model.notes.push({ title: "고시 대상 현업업무의 범위", text: "청소·시설관리·조리 등 고시 대상 현업업무 종사자에 한정한 분류입니다. 적용 대상과 인원 산정 범위는 근거 별표에서 확인합니다.", refs: baseRefs });
+  if (chapter) model.notes.push({ title: "관리체제·교육 등의 적용 제외 반영", text: options.office
+    ? "사무직 근로자만 사용하는 사업장의 별표 1 제5호를 반영했습니다. 준용 규정과 사업장 분리 여부는 원문에서 확인하세요."
+    : "선택한 업종의 별표 1 제4호 또는 제5호에 따른 관리체제·관리규정·교육 적용 제외를 반영했습니다. 현업업무 여부와 준용 규정은 원문에서 확인하세요.", refs: baseRefs });
+  if (other) model.notes.push({ title: "다른 안전법 적용 사업의 일부 적용 제외", text: "별표 1 제1호의 적용 사업·공정으로 선택했습니다. 안전관리체제 일부가 제외되지만 보건 관련 규정까지 일괄 제외되지는 않습니다.", refs: baseRefs });
+  model.notes.push({ title: "상시근로자 5명 미만의 적용 범위", text: "관리체제·관리규정, 교육 일부와 안전보건진단·개선계획·영업정지 요청 등 일부 조항의 적용이 제외됩니다. 특별교육과 준용 규정은 별도로 확인합니다.", refs: baseRefs });
+  if (p.training === "exceptSpecial" && !chapter) model.notes.push({ title: "안전보건교육의 업종별 적용 범위", text: "이 업종은 별표 1 제2호에 따라 제29조·제30조 일부가 적용 제외됩니다. 제29조제3항의 추가교육은 제외 대상이 아닙니다.", refs: [...baseRefs, [LAW_, "제29조"]] });
+  if (p.training === "under50" && !chapter) model.notes.push({ title: "50명 미만일 때의 교육 적용 범위", text: "별표 1 제3호에 따라 상시근로자 50명 미만이면 제29조·제30조 일부가 적용 제외됩니다. 제29조제3항의 추가교육은 별도로 적용합니다.", refs: [...baseRefs, [LAW_, "제29조"]] });
+  if (!chapter && !other && p.training === "normal") model.notes.push({ title: "안전보건교육", text: "별표 1의 적용 제외에 해당하지 않는 사업장은 제29조에 따른 교육의 대상·종류·작업 요건을 함께 확인합니다.", refs: [[LAW_, "제29조"], ...baseRefs] });
+  if (p.construction) {
+    const dedicated = p.civil ? 150 : 120, health = p.civil ? 1000 : 800;
+    add("cost", 20, "responsible", "안전보건관리책임자 선임", "공사금액 20억원 이상 · 별표 1의 적용 제외 여부도 함께 확인", refs([LAW_, "제15조"], [DEC_, "제14조"], [DEC_, "별표 2"]));
+    add("cost", 20, "overall", "안전보건총괄책임자 지정", "도급사업 · 관계수급인의 공사금액을 포함한 총공사금액 20억원 이상", refs([LAW_, "제62조"], [DEC_, "제52조"]));
+    add("cost", 20, "rest", "휴게시설 설치·관리기준 준수", "관계수급인 공사금액을 포함한 총공사금액 기준", refs([LAW_, "제128조의2"], [DEC_, "제96조의2"]));
+    add("cost", p.subcontractor ? 100 : 50, "safety", "안전관리자 선임", (p.subcontractor ? "관계수급인은 100억원 이상" : "50억원 이상") + " · 선임 인원·자격·도급인의 전담 선임 예외는 별표 3과 제16조에서 확인", refs([LAW_, "제17조"], [DEC_, "제16조"], [DEC_, "별표 3"]));
+    add("cost", dedicated, "safety_dedicated", "안전관리자 전담", (p.civil ? "토목공사 150억원 이상" : "일반 공사 120억원 이상") + " · 다른 업무 겸직 제한", refs([LAW_, "제17조"], [DEC_, "제16조"]));
+    add("cost", dedicated, "committee", "산업안전보건위원회 구성·운영", "일반 공사 120억원, 토목공사 150억원 기준 · 노사협의체의 대체 규정도 함께 확인", refs([LAW_, "제24조"], [DEC_, "제34조"], [DEC_, "별표 9"], [LAW_, "제75조"]));
+    add("cost", dedicated, "labor_council", "노사협의체 설치·운영 여부 확인", "산안법 제75조는 해당 규모 공사에서 노사협의체를 구성·운영할 수 있도록 한 대체 제도입니다.", refs([LAW_, "제75조"], [DEC_, "제63조"]));
+    add("cost", health, "health", "보건관리자 선임", (p.civil ? "토목공사 1,000억원 이상" : "공사금액 800억원 이상") + " 또는 상시근로자 600명 이상 · 인원 증가 기준은 별표 5 확인", refs([LAW_, "제18조"], [DEC_, "제20조"], [DEC_, "별표 5"]));
+    add("people", 100, "regulations", "안전보건관리규정 작성", "공사금액과 별도로 상시근로자 수 기준 확인", refs([LAW_, "제25조"], [RUL_, "제25조"], [RUL_, "별표 2"]));
+    add("people", 300, "health_dedicated", "보건관리자 전담 요건 확인", "보건관리자 선임 대상이면서 상시근로자 300명 이상인 경우", refs([LAW_, "제18조"], [DEC_, "제20조"]));
+    add("people", 600, "health_people", "보건관리자 선임", "공사금액 기준과 별개로 상시근로자 600명 이상인 경우에도 적용", refs([DEC_, "제20조"], [DEC_, "별표 5"]));
+  } else {
+    add("people", 10, "rest_special", "휴게시설 설치·관리기준의 직종 요건 확인", "10명 이상 20명 미만이면서 전화 상담원·요양보호사 등 지정 직종의 상시근로자가 2명 이상인 경우", refs([LAW_, "제128조의2"], [DEC_, "제96조의2"]));
+    add("people", 20, "rest", "휴게시설 설치·관리기준 준수", "관계수급인 근로자를 포함한 상시근로자 수 기준", refs([LAW_, "제128조의2"], [DEC_, "제96조의2"]));
+    if (!chapter && p.coordinator) add("people", 20, "coordinator", "안전보건관리담당자 선임", "20명 이상 50명 미만 · 1명 이상. 50명 이상까지 계속 누적되는 의무는 아닙니다.", refs([LAW_, "제19조"], [DEC_, "제24조"]));
+    if (!chapter && !other) {
+      add("people", p.responsible, "responsible", "안전보건관리책임자 선임", "선택한 업종의 시행령 별표 2 기준", refs([LAW_, "제15조"], [DEC_, "제14조"], [DEC_, "별표 2"]));
+      add("people", p.committee, "committee", "산업안전보건위원회 구성·운영", "선택한 업종의 시행령 별표 9 기준", refs([LAW_, "제24조"], [DEC_, "제34조"], [DEC_, "별표 9"]));
+      add("people", p.regulations, "regulations", "안전보건관리규정 작성", "선택한 업종의 시행규칙 별표 2 기준", refs([LAW_, "제25조"], [RUL_, "제25조"], [RUL_, "별표 2"]));
+    }
+    const safety = chapter || other ? null : p.safety;
+    const health = chapter ? null : options.hazard ? [50,500] : p.health;
+    if (safety) {
+      add("people", safety[0], "safety", "안전관리자 선임", "기본 선임 인원 1명 이상 · 자격·위탁·공동선임 등 세부 요건은 원문 확인", refs([LAW_, "제17조"], [DEC_, "제16조"], [DEC_, "별표 3"]));
+      add("people", 300, "safety_dedicated", "안전관리자 전담", "선임 대상 사업장 · 상시근로자 300명 이상", refs([LAW_, "제17조"], [DEC_, "제16조"]));
+      add("people", safety[1], "safety_two", "안전관리자 선임 인원 증가", "이 업종의 기본 선임 인원 2명 이상 구간 · 세부 자격은 별표 3 확인", refs([DEC_, "별표 3"]));
+    }
+    if (health) {
+      add("people", health[0], "health", "보건관리자 선임", (options.hazard ? "별표 5 제22호의 고시 대상 사업 조건을 반영 · " : "") + "기본 선임 인원 1명 이상", refs([LAW_, "제18조"], [DEC_, "제20조"], [DEC_, "별표 5"]));
+      add("people", 300, "health_dedicated", "보건관리자 전담", "선임 대상 사업장 · 상시근로자 300명 이상", refs([LAW_, "제18조"], [DEC_, "제20조"]));
+      add("people", health[1], "health_two", "보건관리자 선임 인원 증가", "이 업종의 기본 선임 인원 2명 이상 구간 · 의사 포함 등 세부 요건은 별표 5 확인", refs([DEC_, "별표 5"]));
+    }
+    if (!options.office && p.exemption !== "broad" && !other)
+      add("people", p.overall, "overall", "안전보건총괄책임자 지정", "도급사업 · 관계수급인 근로자를 포함한 상시근로자 수 기준", refs([LAW_, "제62조"], [DEC_, "제52조"]));
+  }
+  if (!chapter) add("people", 500, "board", "대표이사 안전·보건계획의 이사회 보고·승인", "대통령령으로 정한 회사에 적용 · 건설회사는 토목건축공사업 시공능력 순위 상위 1천위 이내 요건도 별도로 확인", refs([LAW_, "제14조"], [DEC_, "제13조"]));
+  return model;
+}
+
 
 /* ---------------- 검색 화면 ---------------- */
 const STAR = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3.8h12v16.4l-6-4.2-6 4.2z"/></svg>';
@@ -1085,14 +1167,267 @@ const QUICK = [
   ["중대재해 처벌 등에 관한 법률 시행령", "제4조", "안전보건관리체계 구축"]
 ];
 
+/* 변경 목록은 공포일·본문의 개정 표시 대신 실제 변경 시행일로 모은다.
+   법령 전체 시행일을 모든 조문의 변경일로 간주하지 않는다. */
+function koreaDay() {
+  return new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+}
+
+function yearBefore(day) {
+  const [y, m, d] = day.split("-").map(Number);
+  const last = new Date(Date.UTC(y - 1, m, 0)).getUTCDate();
+  return new Date(Date.UTC(y - 1, m - 1, Math.min(d, last))).toISOString().slice(0, 10);
+}
+
+function changeItems(today = koreaDay(), docs = DOCS) {
+  const since = yearBefore(today), upcoming = [], recent = [];
+  docs.forEach((d, di) => (d.조문 || []).forEach((a, ai) => {
+    const stages = (a.예정 || []).filter(st => /^\d{4}-\d{2}-\d{2}$/.test(st.시행일 || ""))
+      .slice().sort((a, b) => a.시행일.localeCompare(b.시행일));
+    const pending = stages.filter(st => st.시행일 > today);
+    const key = keyOf(di, "j", a, ai);
+    if (pending.length) upcoming.push({ key, d: di, a, stage: pending[0],
+      date: pending[0].시행일, dates: pending.map(st => st.시행일), kind: "upcoming" });
+    const past = [...new Set((a.변경시행일 || []).concat(stages.map(st => st.시행일)))]
+      .filter(day => /^\d{4}-\d{2}-\d{2}$/.test(day) && since <= day && day <= today).sort();
+    if (past.length) recent.push({ key, d: di, a,
+      stage: stages.find(st => st.시행일 === past[past.length - 1]) || null,
+      date: past[past.length - 1], dates: past, kind: "recent" });
+  }));
+  const tie = (a, b) => a.d - b.d || a.key.localeCompare(b.key, "ko", { numeric: true });
+  upcoming.sort((a, b) => a.date.localeCompare(b.date) || tie(a, b));
+  recent.sort((a, b) => b.date.localeCompare(a.date) || tie(a, b));
+  return { upcoming, recent, since, today };
+}
+
+const FEATURE_ICONS = {
+  changes: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18M8 15h3M8 18h6"/>',
+  pen: '<path d="M12 3v18M5 21h14M4 7h16M6 7l-4 8h8L6 7zm12 0-4 8h8l-4-8z"/>',
+  scale: '<path d="M4 21V11h5v10M9 21V7h5v14M14 21V3h6v18M2 21h20"/>',
+  rand: '<path d="m16 3 4 4-4 4M16 13l4 4-4 4M4 7h3c5 0 5 10 10 10h3M4 17h3c2 0 3-2 4-4M14 8c1-1 2-1 3-1h3"/>'
+};
+function featureIcon(id) {
+  return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" ' +
+    'stroke-linecap="round" stroke-linejoin="round">' + FEATURE_ICONS[id] + "</svg>";
+}
+
+function homeFeatures() {
+  const changes = changeItems();
+  return '<section aria-label="바로 보기"><div class="homeintro"><h2>오늘, 확인할 법령</h2>' +
+    '<p>시행일을 살피고 필요한 조문을 바로 찾아보세요.</p></div><div class="features">' +
+    '<button class="feature primary" data-adv-go="changes"><span class="fi">' + featureIcon("changes") +
+    '</span><span class="eyebrow">법령 변경 확인</span><span class="ft">시행 예정·최근 변경</span>' +
+    '<span class="fd">시행 예정 ' + changes.upcoming.length + '개 · 최근 1년 ' + changes.recent.length +
+    '개 조문</span><span class="fgo">실제 시행일 기준으로 보기' + ARW + '</span></button>' +
+    [["pen", "벌칙 모아보기", "형벌·행정조치"], ["scale", "규모별 의무", "업종별 규모 기준"],
+     ["rand", "랜덤 조문 보기", "한 장씩 읽기"]].map(([id, name, sub]) =>
+      '<button class="feature" data-adv-go="' + id + '"><span class="fi">' + featureIcon(id) +
+      '</span><span class="ft">' + name + '</span><span class="fd">' + sub + '</span></button>').join("") +
+    '</div></section>';
+}
+
+let changeKind = "upcoming", changeDoc = "", changeDay = "", changeShown = 60;
+
+/* 날짜 카드는 모든 단계를 포함한다. 같은 조문도 변경되는 날짜마다 나타난다. */
+function changeDateGroups(items) {
+  const byDate = new Map();
+  items.forEach(item => item.dates.forEach(date => {
+    if (!byDate.has(date)) byDate.set(date, new Map());
+    const stage = (item.a.예정 || []).find(s => s.시행일 === date);
+    const pair = (item.a.변경비교 || []).find(p => p.시행일 === date);
+    byDate.get(date).set(item.key, { ...item, date,
+      stage: stage || (pair ? pair.후 || { 제목: item.a.제목, 본문: "삭제된 조문입니다." } : null) });
+  }));
+  const groups = [...byDate].map(([date, entries]) => ({ date, items: [...entries.values()] }));
+  const upcoming = !items.length || items[0].kind === "upcoming";
+  return groups.sort((a, b) => upcoming ? a.date.localeCompare(b.date) : b.date.localeCompare(a.date));
+}
+
+function changeDateCard(group, upcoming) {
+  const docs = [...new Set(group.items.map(item => item.d))];
+  const label = upcoming ? "시행 예정" : "변경 시행";
+  return '<button class="datecard" data-change-day="' + group.date + '" aria-label="' + group.date + ' ' + label +
+    ' 조문 ' + group.items.length + '개"><span class="dctype">' + label + '</span><span class="dcdate">' + group.date +
+    '</span><span class="dccount">조문 ' + group.items.length + '개 · 법령 ' + docs.length + '건</span>' +
+    '<span class="dclaws">' + esc(docs.map(i => DOCS[i].법령명).join(" · ")) + '</span>' +
+    '<span class="dcgo">조문 보기' + ARW + '</span></button>';
+}
+
+function changeCard(item) {
+  const r = BYKEY.get(item.key), d = DOCS[item.d], a = item.stage || item.a;
+  if (!r) return "";
+  const text = [a.본문 || "", ...(a.항 || []).map(h => (h.내용 || "") + " " + (h.호 || []).join(" "))].join(" ");
+  const extra = item.kind === "upcoming" && item.dates.length > 1
+    ? '<span class="changetag">단계 시행 ' + item.dates.length + '회</span>' : "";
+  return '<li><button class="card changecard" data-change-key="' + esc(item.key) + '" data-change-date="' + item.date +
+    '"><span class="doc">' + esc(d.법령명) + '</span><span class="head"><span class="badge l' + d.단계 + '">' +
+    esc(badgeLabel(d)) + '</span><span class="no">' + esc(r.no) + '</span><span class="ttl">' +
+    esc(a.제목 || r.title) + '</span>' + extra + '</span><span class="snip">' +
+    esc(text.replace(/<img\b[^>]*>[\s\S]*?<\/img>|<[^>]+>/gi, " ").trim().slice(0, 150) || "삭제된 조문입니다.") +
+    '</span><span class="comparehint">변경 전후 비교 →</span></button></li>';
+}
+
+function changesPage() {
+  const data = changeItems(), all = data[changeKind];
+  const indices = [...new Set(all.map(x => x.d))];
+  const filtered = all.filter(x => changeDoc === "" || x.d === +changeDoc);
+  const groups = changeDateGroups(filtered);
+  const chosen = groups.find(g => g.date === changeDay);
+  const items = chosen ? chosen.items : [];
+  const upcoming = changeKind === "upcoming";
+  let h = (changeDay ? '<button class="penback" id="changedateback">← 날짜 다시 고르기</button>' : '') +
+    '<div class="changesummary">' + (upcoming ? "앞으로 적용될 조문" : "최근 1년 안에 변경 시행된 조문") +
+    '<strong>' + (changeDay || "시행일별로 골라보세요") +
+    '</strong>' + (upcoming ? data.today + " 이후 시행 예정" : data.since + " ~ " + data.today + " · 실제 시행일 기준") +
+    '</div><div class="seg changeseg" aria-label="변경 시기">' +
+    [["upcoming", "시행 예정", data.upcoming.length], ["recent", "최근 변경", data.recent.length]].map(([id, name, n]) =>
+      '<button data-change-kind="' + id + '" aria-pressed="' + (changeKind === id) + '"' +
+      (changeKind === id ? ' class="on"' : "") + '>' + name + ' ' + n + '</button>').join("") +
+    '</div><div class="changecontrols"><label for="changedoc">법령</label><select id="changedoc">' +
+    '<option value="">전체 법령</option>' + indices.map(i => '<option value="' + i + '"' +
+      (changeDoc === String(i) ? ' selected' : "") + '>' + esc(DOCS[i].법령명) + '</option>').join("") +
+    '</select></div>';
+  if (!changeDay) {
+    h += '<div class="meta"><b>' + groups.length + '</b>개 시행일 · ' + filtered.length + '개 조문 · ' +
+      (upcoming ? "가까운 시행일부터" : "최근 시행일부터") + '</div>' +
+      '<div class="datecards" aria-label="시행일 선택">' + groups.map(g => changeDateCard(g, upcoming)).join("") + '</div>';
+    if (!groups.length) h += '<div class="empty"><b>해당하는 시행일이 없습니다</b>수록된 법령과 선택한 기간에 해당하는 날짜만 표시합니다.</div>';
+  } else {
+    h += '<div class="meta"><b>' + items.length + '</b>개 조문 · ' + changeDay + ' ' +
+      (upcoming ? "시행 예정" : "변경 시행") + '</div><ul class="list">' +
+      items.slice(0, changeShown).map(changeCard).join("") + '</ul>';
+    if (!items.length) h += '<div class="empty"><b>해당하는 조문이 없습니다</b>날짜나 법령을 다시 골라보세요.</div>';
+    if (items.length > changeShown) h += '<button class="more" id="morechanges">' + (items.length - changeShown) + '개 조문 더 보기</button>';
+  }
+  return h + '<p class="changenote">최근 변경은 <b>공포일이 아닌 실제 변경 시행일</b> 기준입니다. 같은 조문도 변경되는 날짜마다 표시합니다. ' +
+    '단계 시행은 각 시행일 카드에서 확인할 수 있습니다. 위의 조문 수는 중복을 제외한 수입니다.<br>원문 수집일 ' + esc(BASIS || "-") +
+    '까지 수록된 법령을 기준으로 모았습니다. 이후 새로 공포된 개정은 법령 데이터 갱신 때 반영됩니다.</p>';
+}
+
+/* 변경 직전 판과 해당 시행일의 판을 비교한다. 예정 단계도 바로 앞 단계와 견준다. */
+let compareKey = "", compareDate = "", compareOnly = true;
+function comparisonEvents(r) {
+  const a = DOCS[r.d].조문[r.i], events = new Map();
+  (a.변경비교 || []).forEach(p => events.set(p.시행일, p));
+  let previous = a.예정만 ? null : a;
+  (a.예정 || []).slice().sort((a, b) => a.시행일.localeCompare(b.시행일)).forEach(stage => {
+    events.set(stage.시행일, { 시행일: stage.시행일, 전: previous,
+      후: { ...stage, 조번호: a.조번호 }, 설명: previous ? "" : "신설",
+      수록단계: true, 전출처: "", 후출처: DOCS[r.d].링크 });
+    previous = { ...stage, 조번호: a.조번호 };
+  });
+  return [...events.values()].sort((a, b) => b.시행일.localeCompare(a.시행일));
+}
+
+function comparisonText(a) {
+  if (!a) return "";
+  const lines = [(a.조번호 || "") + (a.제목 ? " (" + a.제목 + ")" : "")];
+  if (a.본문) lines.push(a.본문);
+  (a.항 || []).forEach(h => {
+    if (h.번호 || h.내용) lines.push((h.번호 || "") + (h.내용 || ""));
+    (h.호 || []).forEach(x => lines.push(x));
+  });
+  if (a.참고) lines.push(a.참고);
+  if (a.삭제 && lines.length === 1) lines.push("삭제");
+  return lines.filter(Boolean).join("\n");
+}
+
+/* 앞뒤의 같은 부분을 먼저 덜어내어 긴 조문도 화면을 멈추게 하지 않는다.
+   계산량이 큰 부분은 통째로 변경 표시하되 원문은 한 글자도 생략하지 않는다. */
+function diffSequence(before, after) {
+  let first = 0, last = 0;
+  while (first < before.length && first < after.length && before[first] === after[first]) first++;
+  while (last < before.length - first && last < after.length - first &&
+    before[before.length - 1 - last] === after[after.length - 1 - last]) last++;
+  const a = before.slice(first, before.length - last), b = after.slice(first, after.length - last);
+  const out = before.slice(0, first).map(value => ({ type: 0, value }));
+  if (a.length * b.length > 120000) {
+    out.push(...a.map(value => ({ type: -1, value })), ...b.map(value => ({ type: 1, value })));
+  } else {
+    const width = b.length + 1, table = new Uint32Array((a.length + 1) * width);
+    for (let i = a.length - 1; i >= 0; i--) for (let j = b.length - 1; j >= 0; j--)
+      table[i * width + j] = a[i] === b[j] ? table[(i + 1) * width + j + 1] + 1
+        : Math.max(table[(i + 1) * width + j], table[i * width + j + 1]);
+    let i = 0, j = 0;
+    while (i < a.length || j < b.length) {
+      if (i < a.length && j < b.length && a[i] === b[j]) out.push({ type: 0, value: a[i++] }), j++;
+      else if (i < a.length && (j === b.length || table[(i + 1) * width + j] >= table[i * width + j + 1]))
+        out.push({ type: -1, value: a[i++] });
+      else out.push({ type: 1, value: b[j++] });
+    }
+  }
+  if (last) out.push(...before.slice(before.length - last).map(value => ({ type: 0, value })));
+  return out;
+}
+
+function comparisonRows(before, after) {
+  const ops = diffSequence(before ? before.split("\n") : [], after ? after.split("\n") : []);
+  const rows = [], old = [], added = [];
+  const flush = () => {
+    for (let i = 0; i < Math.max(old.length, added.length); i++)
+      rows.push({ before: old[i] || "", after: added[i] || "", equal: false });
+    old.length = added.length = 0;
+  };
+  ops.forEach(op => {
+    if (op.type === 0) { flush(); rows.push({ before: op.value, after: op.value, equal: true }); }
+    else (op.type < 0 ? old : added).push(op.value);
+  });
+  flush();
+  return rows;
+}
+
+function inlineComparison(before, after) {
+  const tokens = text => text.split(/(\s+|[.,;:()[\]「」“”"'ㆍ·<>])/u).filter(Boolean);
+  const ops = diffSequence(tokens(before), tokens(after));
+  return [ops.filter(o => o.type !== 1).map(o => o.type < 0 ? "<del>" + esc(o.value) + "</del>" : esc(o.value)).join(""),
+    ops.filter(o => o.type !== -1).map(o => o.type > 0 ? "<ins>" + esc(o.value) + "</ins>" : esc(o.value)).join("")];
+}
+
+function comparisonPage() {
+  const r = BYKEY.get(compareKey);
+  if (!r || r.kind) return '<div class="empty"><b>비교할 조문이 없습니다</b></div>';
+  const events = comparisonEvents(r), event = events.find(p => p.시행일 === compareDate) || events[0];
+  if (!event) return '<div class="empty"><b>비교 원문이 없습니다</b>수록된 원문에서 확인해 주세요.</div>';
+  const before = comparisonText(event.전), after = comparisonText(event.후);
+  const rows = comparisonRows(before, after), same = rows.filter(x => x.equal).length;
+  const shown = compareOnly ? rows.filter(x => !x.equal) : rows;
+  const now = koreaDay();
+  let h = '<div class="comparetop"><p class="doc">' + esc(DOCS[r.d].법령명) + '</p><h2>' + esc(r.no) + ' ' +
+    esc((event.후 || event.전 || {}).제목 || r.title) + '</h2><span class="when">' + event.시행일 +
+    (event.시행일 > now ? " 시행 예정" : " 변경 시행") + '</span></div>' +
+    '<div class="comparetools"><select id="comparedate" aria-label="비교할 시행일">' + events.map(p =>
+      '<option value="' + p.시행일 + '"' + (p === event ? ' selected' : "") + '>' + p.시행일 +
+      (p.시행일 > now ? " 시행 예정" : " 시행") + '</option>').join("") +
+    '</select><label><input type="checkbox" id="compareonly"' + (compareOnly ? ' checked' : "") +
+    '>변경 부분만 보기</label></div><p class="comparehint">' +
+    '삭제된 문구는 <del>취소선</del>, 추가된 문구는 <ins>밑줄</ins>로 표시합니다.' +
+    (compareOnly && same ? ' 같은 내용 ' + same + '개 문단을 접었습니다.' : "") +
+    (event.설명 ? '<br>' + esc(event.설명) : "") + '</p>' +
+    '<div class="comparehead"><div>변경 전<small>해당 시행일 직전</small></div><div>변경 후<small>' +
+    event.시행일 + ' 시행</small></div></div><div class="comparerows">';
+  if (!shown.length) h += '<div class="comparerow equal"><div>문구의 차이가 없습니다.</div><div>문구의 차이가 없습니다.</div></div>';
+  shown.forEach(row => {
+    const pair = inlineComparison(row.before, row.after);
+    h += '<div class="comparerow' + (row.equal ? ' equal' : '') + '"><div>' +
+      (pair[0] || '<span class="comparevoid">' + (before ? '—' : '대응하는 이전 조문이 없습니다.') + '</span>') +
+      '</div><div>' + (pair[1] || '<span class="comparevoid">' + (after ? '—' : '삭제된 조문입니다.') + '</span>') + '</div></div>';
+  });
+  h += '</div><div class="comparesources">' +
+    (event.전출처 ? '<a href="' + esc(event.전출처) + '" target="_blank" rel="noopener">이전 판 원문 확인 ↗</a>' : '') +
+    (event.후출처 ? '<a href="' + esc(event.후출처) + '" target="_blank" rel="noopener">' +
+      (event.수록단계 ? '국가법령정보센터 열기 ↗' : '이후 판 원문 확인 ↗') + '</a>' : '') +
+    '</div><button class="compareopen" data-key="' + esc(r.key) + '">수록 조문·벌칙 함께 보기 →</button>';
+  return h;
+}
+
 function renderSearch() {
   const v = $("#v-search"), q = $("#q").value.trim();
   if (!q) {
     hlToks = [];   /* 검색을 비웠으면 형광펜도 없다 */
-    /* 첫 화면은 내가 모아 둔 것으로 연다. 저장이 쌓이면 길어지므로 접을 수 있게 하고,
+    /* 기능 카드를 먼저 두고, 저장이 쌓이면 접을 수 있게 한다.
        접었는지는 기억해 둔다 — 매번 다시 접는 수고를 시키지 않는다. */
     const sv = saved.map(k => BYKEY.get(k)).filter(Boolean);
-    let h = "";
+    let h = homeFeatures();
     if (sv.length) {
       h += '<button class="sechead" id="savefold"><span>저장한 조문 ' + sv.length + "</span>" +
         '<span class="ar' + (savedOpen ? " open" : "") + '">▾</span></button>';
@@ -1237,7 +1572,8 @@ function tableList(d) {
 /* ---------------- 기타 ----------------
    조문을 하나씩 여는 대신 가로질러 보는 자리. 과태료·벌칙이 걸린 조문을 모아
    보거나, 사업장 규모로 걸리는 의무를 훑는다. 둘 다 결국 조문으로 들어간다. */
-let advWhat = "fine";     /* 벌칙 모아보기에서 과태료냐 형벌이냐 */
+let advWhat = null;     /* 먼저 제재·조치 종류를 고른다 */
+let advOrigin = "adv";
 
 function renderAdv() {
   const v = $("#v-adv");
@@ -1251,10 +1587,12 @@ function renderAdv() {
       '개 법령</b>을 기기에 담아 인터넷 없이 찾습니다.<br>' +
       '국가법령정보센터 원문 그대로이며, <b>법적 효력은 원문에 있습니다.</b></p>' +
       '<ul class="list">' +
+      advMenu("changes", "시행 예정·최근 변경",
+        "시행 예정 조문과 최근 1년 안에 변경 시행된 조문 · 실제 시행일 기준") +
       advMenu("pen", "벌칙 모아보기",
-        "과태료 " + penList("과").length + "개 · 형벌 " + penList("벌").length + "개 조문을 장별로") +
+        "과태료·형벌·과징금·영업정지 등 · 종류별 대상과 근거") +
       advMenu("scale", "규모별 의무",
-        "5명 미만부터 500명 이상까지 · 건설공사는 공사금액으로") +
+        "업종 먼저 선택 · 인원·공사금액별 주요 의무") +
       advMenu("rand", "랜덤으로 조문 보기",
         rndScopeLabel() + " 조문 " + rndPool().length.toLocaleString() + "개에서 한 장씩 · 옆으로 넘기기") +
       advMenu("ver", "법령 판 · 업데이트",
@@ -1265,9 +1603,12 @@ function renderAdv() {
       '<p class="by">제작: 김익중(kij@kosha.or.kr)</p>';
     return;
   }
-  let h = '<div class="crumb"><button id="advback">기타</button><span>›</span><span>' +
+  let h = '<div class="crumb"><button id="advback">' + (advOrigin === "search" ? "첫 화면" : "기타") + '</button><span>›</span><span>' +
     esc(ADV_NAME[advPage] || "") + "</span></div>";
-  h += advPage === "pen" ? penPage()
+  if (advPage === "compare") h = '<div class="crumb"><button id="compareback">변경 목록</button><span>›</span><span>변경 전후 비교</span></div>';
+  h += advPage === "changes" ? changesPage()
+     : advPage === "compare" ? comparisonPage()
+     : advPage === "pen" ? penPage()
      : advPage === "scale" ? scaleHTML()
      : advPage === "rand" ? rndPage()
      : advPage === "set" ? setPage()
@@ -1276,7 +1617,34 @@ function renderAdv() {
   if (advPage === "ver") mountVersion();
   if (advPage === "rand") mountRnd();
   if (advPage === "set") mountSet();
-  v.querySelectorAll("[data-adv]").forEach(b => b.onclick = () => { advWhat = b.dataset.adv; renderAdv(); });
+  if (advPage === "scale") {
+    const choice = $("#industrychoice");
+    if (choice) choice.onchange = e => go({ ...snapshot(), si: e.target.value, so: false, st: "", sh: false, key: null });
+    const office = $("#industryoffice");
+    if (office) office.onchange = e => {
+      scaleOffice = e.target.checked; if (scaleOffice) scaleHazard = false;
+      replaceView(snapshot()); renderAdv();
+    };
+    const hazard = $("#industryhazard");
+    if (hazard) hazard.onchange = e => { scaleHazard = e.target.checked; replaceView(snapshot()); renderAdv(); };
+    const other = $("#industryother");
+    if (other) other.onchange = e => { scaleOtherLaw = e.target.value; replaceView(snapshot()); renderAdv(); };
+  }
+  if (advPage === "compare" && $("#comparedate")) {
+    $("#comparedate").onchange = e => go({ ...snapshot(), cmpDate: e.target.value });
+    $("#compareonly").onchange = e => { compareOnly = e.target.checked; replaceView(snapshot()); renderAdv(); };
+  }
+  if (advPage === "changes") {
+    v.querySelectorAll("[data-change-kind]").forEach(b => b.onclick = () => {
+      changeKind = b.dataset.changeKind; changeDoc = ""; changeDay = ""; changeShown = 60;
+      replaceView(snapshot()); renderAdv();
+    });
+    $("#changedoc").onchange = e => {
+      changeDoc = e.target.value; changeDay = ""; changeShown = 60; replaceView(snapshot()); renderAdv();
+    };
+    const more = $("#morechanges");
+    if (more) more.onclick = () => { changeShown += 60; renderAdv(); };
+  }
   v.querySelectorAll("[data-sc]").forEach(b => b.onclick = () => {
     const box = $("#" + b.dataset.sc);
     box.hidden = !box.hidden;
@@ -1284,7 +1652,7 @@ function renderAdv() {
   });
 }
 
-const ADV_NAME = { pen: "벌칙 모아보기", scale: "규모별 의무", rand: "랜덤으로 조문 보기",
+const ADV_NAME = { changes: "시행 예정·최근 변경", compare: "변경 전후 비교", pen: "벌칙 모아보기", scale: "규모별 의무", rand: "랜덤으로 조문 보기",
                    ver: "법령 판 · 업데이트", set: "설정" };
 
 function advMenu(id, title, sub) {
@@ -1401,11 +1769,55 @@ function mountSet() {
   });
 }
 
+const PEN_LAW = "산업안전보건법", PEN_DEC = PEN_LAW + " 시행령", PEN_REG = PEN_LAW + " 시행규칙";
+const PEN_TYPES = [
+  { id: "fine", name: "과태료", kind: "금전 제재", desc: "산안법 위반 조문·차수별 금액" },
+  { id: "pun", name: "형벌", kind: "징역·벌금", desc: "산안법 위반 조문·양벌규정" },
+  { id: "surcharge", name: "과징금", kind: "금전 제재", desc: "도급금지 위반·업무정지 대체", groups: [
+    ["도급금지 등 의무위반", "금지된 도급·미승인 도급·재하도급 관련 부과 근거와 산정기준입니다.", [[PEN_LAW,"제161조"],[PEN_DEC,"제113조"],[PEN_DEC,"별표 34"]]],
+    ["업무정지 처분의 대체", "법에서 정한 기관의 업무정지 처분을 대신하는 과징금입니다. 일반 사업장의 모든 위반에 적용되는 금액은 아닙니다.", [[PEN_LAW,"제160조"],[PEN_DEC,"제111조"],[PEN_DEC,"별표 33"]]] ] },
+  { id: "business", name: "영업정지·입찰제한", kind: "요청·행정처분", desc: "관계기관 요청과 직접 처분 구분", groups: [
+    ["관계기관에 영업정지·입찰제한 요청", "고용노동부장관이 관계 행정기관 또는 공공기관에 요청하는 절차입니다. 요청 요건과 관계 법령에 따른 처분을 확인합니다.", [[PEN_LAW,"제159조"],[PEN_DEC,"제110조"],[PEN_REG,"제238조"]]],
+    ["허가대상물질 관련 영업정지", "유해·위험물질의 제조·사용 허가를 받은 자에 관한 별도 처분입니다.", [[PEN_LAW,"제118조"],[PEN_REG,"제174조"]]] ] },
+  { id: "register", name: "등록·지정 취소 / 업무정지", kind: "기관·업체·지도사", desc: "대상별 취소·정지와 처분기준", groups: [
+    ["안전·보건 관련 전문기관 등", "기관의 종류에 따라 지정·등록 취소 또는 업무정지 규정이 적용됩니다. 해당 기관의 개별 근거와 준용 규정을 함께 확인합니다.", [[PEN_LAW,"제21조"],[PEN_LAW,"제33조"],[PEN_LAW,"제48조"],[PEN_LAW,"제74조"]]],
+    ["산업안전·산업보건지도사", "지도사 등록 취소와 업무정지는 별도 조문에 규정되어 있습니다.", [[PEN_LAW,"제154조"]]],
+    ["청문·행정처분 기준", "대상별 처분 기준은 시행규칙 별표 26에서 확인합니다.", [[PEN_LAW,"제163조"],[PEN_REG,"제240조"],[PEN_REG,"별표 26"]]] ] },
+  { id: "permit", name: "허가·승인·인증 취소", kind: "허가·인증 등", desc: "작업·물질·기계 등의 개별 제도", groups: [
+    ["도급·물질 관련 허가와 승인", "도급 승인, 물질안전보건자료 비공개 승인, 유해·위험물질 허가의 취소 근거를 각각 확인합니다.", [[PEN_LAW,"제58조"],[PEN_REG,"제77조"],[PEN_LAW,"제112조"],[PEN_REG,"제164조"],[PEN_LAW,"제118조"]]],
+    ["안전인증·자율검사프로그램 인정", "안전인증 취소·표시 사용금지와 자율검사프로그램 인정 취소 등의 근거입니다.", [[PEN_LAW,"제86조"],[PEN_LAW,"제99조"]]] ] },
+  { id: "stop", name: "작업·사용중지", kind: "시정·안전 명령", desc: "장관의 중지명령과 해제 절차", groups: [
+    ["사용중지·시정조치", "위험한 기계·설비 등에 대한 장관의 사용중지·대체·제거·개선 등 시정조치입니다.", [[PEN_LAW,"제53조"]]],
+    ["장관의 작업중지 조치", "재해 발생 시 작업중지의 요건과 범위, 해제 절차를 확인합니다. 근로자의 작업중지권과는 구분합니다.", [[PEN_LAW,"제55조"],[PEN_REG,"제68조"],[PEN_REG,"제69조"]]] ] },
+  { id: "refund", name: "지원 취소·환수", kind: "보조·지원금", desc: "지원 취소·반환·추가 환수", groups: [
+    ["산재 예방활동 보조·지원", "보조·지원 취소, 환수 및 추가 환수의 사유와 기준입니다.", [[PEN_LAW,"제158조"],[PEN_DEC,"제109조의2"]]],
+    ["유해·위험기계 등 제조사업 지원", "해당 지원사업의 등록 취소 및 지원금 등의 환수 규정을 확인합니다.", [[PEN_LAW,"제102조"],[PEN_REG,"제140조"]]] ] },
+  { id: "publish", name: "산재 발생사실 공표", kind: "공표 조치", desc: "산안법·중대재해처벌법 근거", groups: [
+    ["산업재해 발생건수 등의 공표", "공표 대상 사업장과 방법을 확인합니다.", [[PEN_LAW,"제10조"],[PEN_DEC,"제10조"],[PEN_REG,"제8조"]]],
+    ["중대산업재해 발생사실 공표", "중대재해처벌법에 따른 공표 요건과 범위입니다.", [["중대재해 처벌 등에 관한 법률","제13조"],["중대재해 처벌 등에 관한 법률 시행령","제12조"]]] ] },
+  { id: "education", name: "수강·이수명령", kind: "형벌 병과·교육", desc: "법원 명령과 별도 교육 의무", groups: [
+    ["형벌과 수강·이수명령의 병과", "산안법 제174조가 정한 유죄판결 등의 경우 법원이 병과할 수 있는 명령입니다.", [[PEN_LAW,"제174조"]]],
+    ["경영책임자등의 안전보건교육", "중대산업재해 발생 후의 별도 교육 의무입니다. 법원의 수강·이수명령과 구분합니다.", [["중대재해 처벌 등에 관한 법률","제8조"]]] ] }
+];
+
 function penPage() {
-  return '<div class="seg">' +
-      '<button data-adv="fine"' + (advWhat === "fine" ? ' class="on"' : "") + ">과태료 " + penList("과").length + "</button>" +
-      '<button data-adv="pun"' + (advWhat === "pun" ? ' class="on"' : "") + ">형벌 " + penList("벌").length + "</button>" +
-    "</div>" + advGrid();
+  const type = PEN_TYPES.find(t => t.id === advWhat);
+  if (!type) return '<div class="penintro"><h2>어떤 조치를 확인할까요</h2><p>형벌·금전제재·행정처분·안전명령을 종류별로 봅니다.</p></div>' +
+    '<div class="pentypes">' + PEN_TYPES.map(t => '<button class="pentype" data-pen-kind="' + t.id + '">' +
+      '<span class="kind">' + esc(t.kind) + '</span><span class="name">' + esc(t.name) + '</span><span class="desc">' +
+      esc(t.desc) + (t.id === "fine" ? ' · ' + penList("과").length + '개 조문' : t.id === "pun" ? ' · ' + penList("벌").length + '개 조문' : '') +
+      '</span></button>').join("") + '</div><p class="changenote">제재와 예방을 위한 행정조치는 법적 성격과 대상이 다릅니다. 각 카드에서 대상·요건과 근거를 확인하세요. 수록 원문 기준일 ' + esc(BASIS || "-") + '.</p>';
+  let h = '<button class="penback" data-pen-kind="">← 종류 다시 고르기</button><div class="penintro"><h2>' +
+    esc(type.name) + '</h2><p>' + esc(type.desc) + '</p></div>';
+  if (advWhat === "fine" || advWhat === "pun") {
+    h += '<div class="seg"><button data-pen-kind="fine"' + (advWhat === "fine" ? ' class="on"' : '') +
+      '>과태료</button><button data-pen-kind="pun"' + (advWhat === "pun" ? ' class="on"' : '') + '>형벌</button></div>' + advGrid();
+    if (advWhat === "pun") h += '<section class="penrefs"><h3>행위자와 법인 등의 양벌규정</h3><p>양벌규정과 형벌 병과명령은 개별 위반 조문과 함께 확인합니다.</p><div class="refs">' +
+      refBtn(PEN_LAW,"제173조") + refBtn(PEN_LAW,"제174조") + '</div></section>';
+    return h;
+  }
+  return h + type.groups.map(([title, text, refs]) => '<section class="penrefs"><h3>' + esc(title) + '</h3><p>' + esc(text) +
+    '</p><div class="refs">' + refs.map(([name, no]) => refBtn(name, no)).join("") + '</div></section>').join("");
 }
 
 /* 그 벌 종류가 걸린 산안법 조문을 조 번호 차례로 모은다 */
@@ -1457,35 +1869,65 @@ function refBtn(name, no) {
            : '<span class="reflink off">' + label + "</span>";
 }
 
-let scSeq = 0;
+function industryTimeline(items, unit) {
+  if (!items.length) return "";
+  const buckets = new Map();
+  items.forEach(item => { if (!buckets.has(item.at)) buckets.set(item.at, []); buckets.get(item.at).push(item); });
+  return '<ol class="scale" data-scale-unit="' + unit + '">' + [...buckets].sort((a, b) => a[0] - b[0]).map(([at, rows]) =>
+    '<li class="stop" data-cutoff="' + at + '"><div class="tick">' + at.toLocaleString() + (unit === "cost" ? "억원" : "명") +
+    ' 기준</div><ul class="duty">' + rows.map(item => '<li data-duty="' + item.id + '"><span class="w">' + esc(item.title) +
+      '</span><span class="sub">' + esc(item.detail) + '</span><span class="refs">' +
+      item.refs.map(([name, no]) => refBtn(name, no)).join("") + '</span></li>').join("") + '</ul></li>').join("") + '</ol>';
+}
 
-/* 규모는 이어지는 축이다. 카드를 흩어 놓으면 그 이어짐이 안 보이므로 세로줄에 꿴다.
-   위에서 아래로 내려갈수록 앞의 의무가 그대로 얹힌다 — 눈금을 따라가면 그것이 보인다. */
+function industrySourceLinks() {
+  return [[DEC_, "제2조"], [DEC_, "별표 1"], [DEC_, "별표 2"], [DEC_, "별표 3"],
+    [DEC_, "별표 5"], [DEC_, "별표 9"], [RUL_, "별표 2"]].map(([name, no]) => refBtn(name, no)).join("");
+}
+
 function scaleHTML() {
-  const stop = b => {
-    const more = b.items.filter(it => it.빠짐);
-    const id = "sc" + (scSeq++);
-    return '<li class="stop' + (b.tone === "off" ? " off" : "") + '">' +
-      '<div class="tick">' + esc(b.n) + "</div>" +
-      (b.note ? '<div class="mnote">' + esc(b.note) + "</div>" : "") +
-      '<ul class="duty">' + b.items.map(it =>
-        '<li><span class="w">' + esc(it.일) + "</span>" +
-        (it.주 ? '<span class="sub">' + esc(it.주) + "</span>" : "") +
-        '<span class="refs">' + it.근거.map(g => refBtn(g[0], g[1])).join("") + "</span>" +
-        (it.빠짐 ? '<button class="open" data-sc="' + id + '">무엇이 빠지는지 ▸</button>' +
-          '<ul id="' + id + '" class="gone" hidden>' + it.빠짐.map(x =>
-            '<li><span class="g1">' + esc(x[0]) + '</span><span class="g2">' + esc(x[1]) + "</span></li>").join("") +
-          "</ul>" : "") +
-        "</li>").join("") +
-      "</ul></li>";
-  };
-  const box = "scbox" + (scSeq++);
-  return '<p class="advnote">규모가 커질수록 <b>앞의 의무가 그대로 얹힙니다.</b> 업종에 따라 ' +
-    '기준이 갈리는 것은 <b>가장 낮은 기준</b> 눈금에 두고 그 사정을 함께 적었습니다. ' +
-    '정리한 표이니 반드시 옆의 근거 조문으로 확인하세요.</p>' +
-    '<ol class="scale">' + SCALE.map(stop).join("") + "</ol>" +
-    '<button class="fold" data-sc="' + box + '">건설공사는 공사금액이 기준입니다 ▸</button>' +
-    '<div id="' + box + '" hidden><ol class="scale">' + SCALE_C.map(stop).join("") + "</ol></div>";
+  const group = INDUSTRY_RULES.groups.find(g => g.id === scaleGroup);
+  if (!group) return '<div class="penintro"><h2>업종을 먼저 선택하세요</h2>' +
+    '<p>같은 인원이어도 업종별 선임 대상과 기준이 다릅니다.</p></div><div class="pentypes industrygroups">' +
+    INDUSTRY_RULES.groups.map(g => '<button class="pentype industrygroup" data-industry-group="' + g.id + '">' +
+      '<span class="kind">' + INDUSTRY_RULES.profiles.filter(p => p.group === g.id).length + '개 세부 분류</span>' +
+      '<span class="name">' + esc(g.label) + '</span><span class="desc">' + esc(g.description) + '</span></button>').join("") +
+    '</div><p class="changenote">세부 업종을 고르면 해당 업종의 주요 규모 기준이 나옵니다. 실제 사업내용에 따른 업종 분류와 별표 1의 적용 범위도 함께 확인하세요.</p>';
+  const choices = INDUSTRY_RULES.profiles.filter(p => p.group === group.id);
+  const p = industryProfile(scaleIndustry);
+  let h = '<button class="penback" data-industry-group="">← 업종 분류 다시 선택</button>' +
+    '<div class="penintro"><h2>' + esc(group.label) + '</h2><p>세부 업종에 맞는 인원·공사금액 기준을 확인하세요.</p></div>' +
+    '<div class="changecontrols industryselect"><label for="industrychoice">세부 업종</label><select id="industrychoice">' +
+    '<option value="">세부 업종을 선택하세요</option>' + choices.map(c => '<option value="' + c.id + '"' +
+      (c.id === scaleIndustry ? ' selected' : '') + '>' + esc(c.label) + '</option>').join("") + '</select></div>';
+  if (!p || p.group !== group.id) return h + '<div class="empty"><b>세부 업종을 골라주세요</b>해당 업종의 기준만 모아 보여드립니다.</div>';
+  if (p.manual) return h + '<section class="penrefs"><h3>업종 분류를 먼저 확인하세요</h3><p>분류가 불명확하면 특정 업종의 선임 기준을 일괄 적용하지 않습니다. 아래 별표에서 실제 사업내용에 해당하는 업종을 확인한 뒤 선택해 주세요.</p><div class="refs">' + industrySourceLinks() + '</div></section>';
+  if (!p.owner && !p.construction) h += '<details class="industryoptions"' + (p.special && !scaleOtherLaw ? ' open' : '') +
+    '><summary>사업장 조건 조정' + (scaleOffice ? ' · 사무직 전용 반영' : scaleOtherLaw === "yes" ? ' · 타법 적용 반영' : scaleHazard ? ' · 유해물질 사업 반영' : '') + '</summary>' +
+    '<label><input type="checkbox" id="industryoffice"' + (scaleOffice ? ' checked' : '') + '>사무직 근로자만 사용하는 사업장</label>' +
+    '<label><input type="checkbox" id="industryhazard"' + (scaleHazard ? ' checked' : '') + (scaleOffice ? ' disabled' : '') +
+    '>별표 5 제22호의 고시 대상 유해물질 제조·사용 사업</label>' +
+    (p.special ? '<div class="changecontrols"><label for="industryother">다른 안전법</label><select id="industryother">' +
+      [['','적용 여부를 선택하세요'],['no','별표 1 제1호 적용 대상 아님'],['yes','별표 1 제1호 적용 사업·공정']].map(([v,t]) =>
+        '<option value="' + v + '"' + (scaleOtherLaw === v ? ' selected' : '') + '>' + t + '</option>').join("") + '</select></div>' +
+      '<p>광산안전법·원자력안전법·항공안전법·선박안전법 적용 사업의 범위와 제외 공정은 별표 1에서 확인합니다.</p>' : '') +
+    '<div class="refs">' + refBtn(DEC_,"별표 1") + refBtn(DEC_,"별표 5") + '</div></details>';
+  const model = industryModel(p, { office: scaleOffice, otherLaw: scaleOtherLaw, hazard: scaleHazard });
+  if (model.needsSpecial) return h + '<div class="empty"><b>다른 안전법 적용 여부를 선택하세요</b>일부 안전관리체제의 적용 범위가 달라집니다.</div>';
+  h += '<p class="advnote">선택 업종의 <b>주요 규모 기준</b>입니다. 항목마다 적용 범위·요건을 확인하세요. ' +
+    (!p.owner ? '5명 미만 등 별표 1 적용 제외와 회사·사업장·도급사업별 산정 기준도 함께 확인합니다.' : '건설공사 발주자의 공사규모 관련 의무입니다.') + '</p>';
+  if (p.construction && !p.owner) h += '<section class="penrefs"><h3>건설회사의 이사회 보고도 별도 확인</h3>' +
+    '<p>상시근로자 500명 이상 회사 외에, 토목건축공사업 시공능력 순위 상위 1천위 이내 건설회사도 대상입니다.</p><div class="refs">' +
+    refBtn(LAW_,"제14조") + refBtn(DEC_,"제13조") + '</div></section>';
+  if (model.cost.length) h += '<h3 class="industryheading">공사금액 기준</h3>' + industryTimeline(model.cost, "cost");
+  if (model.people.length) h += '<h3 class="industryheading">' + (p.construction ? '함께 확인할 인원·회사 기준' : '상시근로자 수 기준') +
+    '</h3>' + industryTimeline(model.people, "people");
+  if (model.notes.length) h += '<details class="industryscope"' + (scaleOffice || p.exemption !== "none" || scaleOtherLaw === "yes" ? ' open' : '') +
+    '><summary>적용 범위·교육·휴게시설도 확인하세요</summary>' + model.notes.map(note =>
+      '<section class="penrefs"><h3>' + esc(note.title) + '</h3><p>' + esc(note.text) + '</p><div class="refs">' +
+      note.refs.map(([name,no]) => refBtn(name,no)).join("") + '</div></section>').join("") + '</details>';
+  return h + '<p class="changenote">원문 수집 기준일 ' + esc(BASIS || INDUSTRY_RULES.basis) +
+    '. 업종은 실제 주된 사업내용으로 구분하고, 겸업·분리된 사업장·도급관계와 세부 자격·인원 예외는 연결한 원문에서 확인하세요.</p>';
 }
 
 
@@ -2149,7 +2591,8 @@ function stageBody(st, r) {
 }
 
 function soonBox(when, inner, tail) {
-  return '<div class="soon"><div class="soonhd">' + esc(when) + " 시행 예정" +
+  return '<div class="soon" data-effective="' + esc(when) + '"><div class="soonhd">' + esc(when) +
+    (when > koreaDay() ? " 시행 예정" : " 시행된 변경") +
     (tail || "") + "</div>" + inner + "</div>";
 }
 
@@ -2407,16 +2850,28 @@ function hideReader() {
    제스처가 유일한 뒤로가기다. 그래서 온 길이 전부 히스토리에 남아 있어야 한다. */
 function snapshot() {
   return { t: tab, q: $("#q").value, doc: idxDoc, adv: advPage, key: (cur && !$("#reader").hidden) ? cur.key : null,
-    delegate: delegation, dq: $("#delegateq")?.value || "" };
+    delegate: delegation, dq: $("#delegateq")?.value || "", ck: changeKind, cd: changeDoc, origin: advOrigin,
+    pw: advWhat, cmp: compareKey, cmpDate: compareDate, co: compareOnly, chDay: changeDay,
+    sg: scaleGroup, si: scaleIndustry, so: scaleOffice, st: scaleOtherLaw, sh: scaleHazard };
 }
 
 /* 히스토리를 건드리지 않고 그 상태로 되돌린다. 안 바뀐 것은 다시 그리지 않는다
    (조문에서 빠져나올 때 목록이 맨 위로 튀지 않게). */
 function applyView(v) {
   const tabChanged = tab !== v.t, docChanged = idxDoc !== v.doc;
-  const advChanged = advPage !== (v.adv || null);
+  const advChanged = advPage !== (v.adv || null) || advWhat !== (v.pw || null) ||
+    compareKey !== (v.cmp || "") || compareDate !== (v.cmpDate || "") ||
+    changeDay !== (v.chDay || "") || changeKind !== (v.ck || "upcoming") || changeDoc !== (v.cd || "") ||
+    scaleGroup !== (v.sg || "") || scaleIndustry !== (v.si || "") || scaleOffice !== !!v.so ||
+    scaleOtherLaw !== (v.st || "") || scaleHazard !== !!v.sh;
   idxDoc = v.doc;
   advPage = v.adv || null;
+  changeKind = v.ck || "upcoming"; changeDoc = v.cd || ""; changeDay = v.chDay || "";
+  advOrigin = v.origin || "adv";
+  advWhat = v.pw || null; compareKey = v.cmp || ""; compareDate = v.cmpDate || "";
+  compareOnly = v.co !== false;
+  scaleGroup = v.sg || ""; scaleIndustry = v.si || ""; scaleOffice = !!v.so;
+  scaleOtherLaw = v.st || ""; scaleHazard = !!v.sh;
   if (tabChanged) setTab(v.t);
   else if (docChanged && v.t === "index") renderIndex();
   else if (advChanged && v.t === "adv") renderAdv();
@@ -2434,6 +2889,11 @@ function applyView(v) {
   if (v.key) {
     showRec(v.key);
     if (v.delegate != null) showDelegation(v.delegate, v.dq || "");
+    if (v.changeDate) {
+      const stage = [...$("#rbody").querySelectorAll(".soon[data-effective]")]
+        .find(el => el.dataset.effective === v.changeDate);
+      if (stage) stage.scrollIntoView({ block: "start" });
+    }
   }
   else if (!$("#reader").hidden) hideReader();
 }
@@ -2803,6 +3263,41 @@ function start() {
       go({ t: t, q: t === "search" ? "" : $("#q").value, doc: null, adv: null, key: null });
     });
   document.addEventListener("click", e => {
+    const industryGroup = e.target.closest("[data-industry-group]");
+    if (industryGroup) {
+      go({ ...snapshot(), sg: industryGroup.dataset.industryGroup, si: "", so: false, st: "", sh: false, key: null });
+      window.scrollTo(0, 0); return;
+    }
+    const dateCard = e.target.closest("[data-change-day]");
+    if (dateCard) {
+      changeShown = 60;
+      go({ ...snapshot(), chDay: dateCard.dataset.changeDay, key: null });
+      window.scrollTo(0, 0); return;
+    }
+    if (e.target.closest("#changedateback")) {
+      const state = history.state, previous = state && views[state.i - 1];
+      if (previous && previous.adv === "changes" && !previous.chDay && !previous.key &&
+        previous.ck === changeKind && previous.cd === changeDoc) history.back();
+      else go({ ...snapshot(), chDay: "", key: null });
+      return;
+    }
+    const changed = e.target.closest("[data-change-key]");
+    if (changed) {
+      go({ ...snapshot(), adv: "compare", cmp: changed.dataset.changeKey, cmpDate: changed.dataset.changeDate,
+        key: null, delegate: null, dq: "" }); window.scrollTo(0, 0); return;
+    }
+    if (e.target.closest("#compareback")) {
+      const state = history.state, previous = state && views[state.i - 1];
+      if (previous && previous.adv === "changes" && !previous.key) history.back();
+      else go({ ...snapshot(), adv: "changes", key: null, cmp: "", cmpDate: "" });
+      return;
+    }
+    const penType = e.target.closest("[data-pen-kind]");
+    if (penType) {
+      const kind = penType.dataset.penKind || null;
+      if (kind !== advWhat) go({ ...snapshot(), pw: kind, key: null });
+      window.scrollTo(0, 0); return;
+    }
     const delegate = e.target.closest("[data-delegate]");
     if (delegate && cur) { go({ ...snapshot(), delegate: +delegate.dataset.delegate, dq: "" }); return; }
     /* 조문 화면 밖(랜덤 카드)의 위임 문구는 그 조문을 열고 위임 목록으로 곧장 간다 */
@@ -2834,11 +3329,16 @@ function start() {
       return;
     }
     const ag = e.target.closest("[data-adv-go]");
-    if (ag) { go({ t: "adv", doc: idxDoc, adv: ag.dataset.advGo, key: null }); return; }
+    if (ag) { go({ t: "adv", q: $("#q").value, doc: idxDoc, adv: ag.dataset.advGo, key: null,
+      origin: tab === "search" ? "search" : "adv" }); return; }
     if (e.target.closest("#advback")) {
       /* 목차의 빵부스러기와 같게 — 되짚을 수 있으면 뒤로가기, 아니면 첫 화면으로 새로 간다 */
       const st2 = history.state, p2 = st2 && views[st2.i - 1];
-      if (p2 && p2.t === "adv" && !p2.adv && !p2.key) history.back();
+      if (advOrigin === "search") {
+        if (p2 && p2.t === "search" && !p2.key) history.back();
+        else go({ t: "search", q: "", doc: null, adv: null, key: null });
+      }
+      else if (p2 && p2.t === "adv" && !p2.adv && !p2.key) history.back();
       else go({ t: "adv", doc: idxDoc, adv: null, key: null });
       return;
     }

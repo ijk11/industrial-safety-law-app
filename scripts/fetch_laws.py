@@ -509,6 +509,8 @@ def main():
     if laws_changed:
         from delegation import main as fetch_delegations
         fetch_delegations()
+    from collect_changes import main as fetch_changes
+    fetch_changes()
 
 
 if __name__ == "__main__":

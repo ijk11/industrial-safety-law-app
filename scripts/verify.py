@@ -69,6 +69,8 @@ def make_page(name, script):
     with io.open(os.path.join(WEB, "index.html"), encoding="utf-8") as f:
         page = f.read()
     path = os.path.join(WEB, "__%s.html" % name)
+    # 시험용 문자열 안의 닫는 태그가 HTML의 script 요소를 끝내지 않게 한다.
+    script = re.sub(r"</script", lambda m: "<\\/" + m[0][2:], script, flags=re.I)
     with io.open(path, "w", encoding="utf-8") as f:
         f.write(page.replace("</body>", "<script>\n%s\n</script>\n</body>" % script))
     return path
@@ -81,9 +83,11 @@ def run_chrome(chrome, url, args, profile):
 
 
 def main():
+    # Windows에서 로그를 파일로 돌려도 특수문자 때문에 검사가 중단되지 않게 한다.
+    sys.stdout.reconfigure(encoding="utf-8")
     # API 형식·항호 문맥을 잘못 풀면 클릭은 되면서 엉뚱한 조문으로 간다.
     # 브라우저 검사에 앞서 위임 자료 파서도 같은 배포 관문에서 검사한다.
-    for test in ("test_delegation.py", "test_layout.py"):
+    for test in ("test_delegation.py", "test_layout.py", "test_changes.py", "test_comparisons.py", "test_industry_rules.py"):
         check = subprocess.run([sys.executable, os.path.join(ROOT, "scripts", test)])
         if check.returncode:
             return check.returncode
@@ -94,22 +98,24 @@ def main():
     tmp = tempfile.mkdtemp(prefix="oshverify")
     made = []
     try:
-        with io.open(os.path.join(ROOT, "scripts", "smoke_test.js"), encoding="utf-8") as f:
-            made.append(make_page("verify", f.read()))
-        dom = os.path.join(tmp, "dom.html")
-        with open(dom, "wb") as out:
+        lines = []
+        suites = [("verify", "smoke_test.js", []), ("verify_ios", "pwa_smoke_test.js", [
+            "--window-size=390,844", "--hide-scrollbars",
+            "--user-agent=Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) "
+            "AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1"])]
+        for name, script, options in suites:
+            with io.open(os.path.join(ROOT, "scripts", script), encoding="utf-8") as f:
+                made.append(make_page(name, f.read()))
             p = subprocess.run([chrome, "--headless=new", "--disable-gpu", "--no-sandbox",
-                                "--user-data-dir=" + os.path.join(tmp, "p0"),
-                                "--virtual-time-budget=300000", "--dump-dom",
-                                "http://127.0.0.1:%d/__verify.html" % PORT],
+                                "--user-data-dir=" + os.path.join(tmp, name),
+                                "--virtual-time-budget=300000", "--dump-dom"] + options +
+                               ["http://127.0.0.1:%d/__%s.html" % (PORT, name)],
                                stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=300)
-            out.write(p.stdout)
-        with io.open(dom, encoding="utf-8", errors="replace") as f:
-            body = f.read()
-        m = re.search(r'<pre id="testout">(.*?)</pre>', body, re.S)
-        if not m:
-            raise SystemExit("시험이 끝나지 않았습니다. web/ 을 브라우저로 직접 열어 확인해 보세요.")
-        lines = html.unescape(m.group(1)).splitlines()
+            body = p.stdout.decode("utf-8", errors="replace")
+            m = re.search(r'<pre id="testout">(.*?)</pre>', body, re.S)
+            if not m:
+                raise SystemExit("%s 시험이 끝나지 않았습니다. web/ 을 브라우저로 직접 열어 확인해 보세요." % name)
+            lines.extend(html.unescape(m.group(1)).splitlines())
         for l in lines:
             print(("  " if l.startswith("PASS") else "! ") + l)
         fails = [l for l in lines if l.startswith("FAIL")]

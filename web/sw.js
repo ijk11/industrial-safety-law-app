@@ -1,5 +1,5 @@
 /* 산안법 조문 찾기 — 오프라인 캐시. 판이 바뀌면 CACHE 이름이 바뀌고 옛 캐시는 지워진다. */
-const CACHE = "osh-34e7434dec50";
+const CACHE = "osh-ace76b1ce0de";
 const ASSETS = [
   "./",
   "./index.html",
@@ -8,6 +8,7 @@ const ASSETS = [
   "./fonts/serif-bold.woff2",
   "./icons/icon-180.png",
   "./icons/icon-192.png",
+  "./icons/icon-32.png",
   "./icons/icon-512.png",
   "./icons/icon-maskable-512.png",
   "./manifest.webmanifest",

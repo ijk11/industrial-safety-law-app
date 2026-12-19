@@ -28,8 +28,9 @@ HEAD_EXTRA = """<meta name="description" content="{desc}">
 <meta name="theme-color" content="#f7f8f6" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0f1412" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icons/icon-180.png">
-<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png?v={iconver}">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png?v={iconver}">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v={iconver}">
 {splash}
 <style>
 @font-face{{font-family:"OSH Mono";src:url("fonts/mono.woff2") format("woff2");
@@ -55,40 +56,9 @@ DATA_LOADER = """async function loadLawText() {
   return new TextDecoder().decode(buf);
 }"""
 
-TAIL_EXTRA = """<style>
-.install{position:fixed;left:10px;right:10px;z-index:65;
-  bottom:calc(66px + env(safe-area-inset-bottom));
-  display:flex;align-items:center;gap:10px;
-  background:var(--surface);border:1px solid var(--line-2);border-radius:13px;
-  padding:11px 12px;box-shadow:var(--shadow);max-width:740px;margin:0 auto}
-.install p{margin:0;flex:1;font-size:12.5px;line-height:1.5;color:var(--ink-2)}
-.install b{color:var(--ink)}
-.install button{width:32px;height:32px;flex:none;border-radius:9px;color:var(--ink-3);
-  display:grid;place-items:center;font-size:17px;line-height:1}
-</style>
-<script>
-/* 아이폰 사파리는 설치 안내를 스스로 띄우지 않는다. 한 번만 알려 준다. */
-(() => {
-  const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
-  const iOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
-  let hidden = false;
-  try { hidden = localStorage.getItem("osh:installhint") === "1"; } catch (e) {}
-  if (standalone || !iOS || hidden) return;
-  addEventListener("load", () => {
-    const bar = document.createElement("div");
-    bar.className = "install";
-    bar.innerHTML = '<p>공유 <b>&#x2191;</b> 버튼을 누르고 <b>홈 화면에 추가</b>를 고르면, ' +
-      '앱처럼 전체화면으로 열리고 인터넷 없이도 씁니다.</p>' +
-      '<button type="button" aria-label="닫기">&times;</button>';
-    bar.querySelector("button").onclick = () => {
-      bar.remove();
-      try { localStorage.setItem("osh:installhint", "1"); } catch (e) {}
-    };
-    document.body.appendChild(bar);
-  });
-})();
-</script>
-<script>
+# 설치 안내는 app_template.html의 공통 대화상자가 iOS까지 처리한다.
+# 별도의 고정 배너를 더하면 대화상자를 닫아도 화면 아래 버튼을 가린다.
+TAIL_EXTRA = """<script>
 /* 지금 이 화면이 어느 판인지를 먼저 적어 둔다.
    새 판은 묻지 않고 갈아타되 화면은 그대로 두므로, 캐시가 새 판으로 바뀐 뒤에도
    돌고 있는 것은 옛 판이다. 나중에 캐시 이름을 읽으면 새 판으로 보여 거짓이 된다.
@@ -174,8 +144,10 @@ def render_page(head_extra, payload, loader, tail):
     head, body = tpl[:cut], tpl[cut:]
     doc = ("<!doctype html>\n<html lang=\"ko\">\n<head>\n<meta charset=\"utf-8\">\n"
            + head + "\n</head>\n<body>" + body + "\n</body>\n</html>\n")
+    from industry_rules import rules_json
     for mark, value in (("__HEAD_EXTRA__", head_extra), ("__PAYLOAD__", payload),
-                        ("__DATA_LOADER__", loader), ("__TAIL_EXTRA__", tail)):
+                        ("__DATA_LOADER__", loader), ("__TAIL_EXTRA__", tail),
+                        ("__INDUSTRY_RULES__", rules_json()), ("__APP_ICON__", B.icon_data())):
         assert mark in doc, "템플릿에 %s 자리가 없습니다" % mark
         doc = doc.replace(mark, value)
     return doc
@@ -217,6 +189,29 @@ def asset_list():
     return ["./", "./index.html"] + sorted(rest)
 
 
+def manifest_data():
+    data = json.loads(json.dumps(MANIFEST))
+    version = B.icon_version()
+    for icon in data["icons"]:
+        icon["src"] = icon["src"].split("?")[0] + "?v=" + version
+    return data
+
+
+def app_version(gz, page):
+    # 그림·글꼴만 바뀌어도 새 캐시로 갈아타야 이전 아이콘이 남지 않는다.
+    digest = hashlib.sha256(gz + page.encode("utf-8"))
+    for rel in asset_list():
+        if rel in ("./", "./index.html", "./data/laws.json.gz"):
+            continue
+        digest.update(rel.encode())
+        if rel == "./manifest.webmanifest":
+            digest.update(json.dumps(manifest_data(), ensure_ascii=False, indent=2).encode("utf-8"))
+        else:
+            with open(os.path.join(WEB, rel[2:]), "rb") as f:
+                digest.update(f.read())
+    return digest.hexdigest()[:12]
+
+
 def main():
     docs = B.slim(B.collect())
     raw = json.dumps(docs, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
@@ -228,9 +223,9 @@ def main():
     with open(os.path.join(WEB, "data", "laws.json.gz"), "wb") as f:
         f.write(gz)
 
-    head = HEAD_EXTRA.format(desc=DESC, short=SHORT_NAME, splash=splash_links())
+    head = HEAD_EXTRA.format(desc=DESC, short=SHORT_NAME, splash=splash_links(), iconver=B.icon_version())
     page = render_page(head, "", DATA_LOADER, TAIL_EXTRA)
-    version = hashlib.sha256(gz + page.encode("utf-8")).hexdigest()[:12]
+    version = app_version(gz, page)
 
     with io.open(os.path.join(WEB, "index.html"), "w", encoding="utf-8", newline="\n") as f:
         f.write(page)
@@ -238,7 +233,7 @@ def main():
         f.write(SW.format(name=APP_NAME, version=version,
                           assets=json.dumps(asset_list(), ensure_ascii=False, indent=2)))
     with io.open(os.path.join(WEB, "manifest.webmanifest"), "w", encoding="utf-8", newline="\n") as f:
-        json.dump(MANIFEST, f, ensure_ascii=False, indent=2)
+        json.dump(manifest_data(), f, ensure_ascii=False, indent=2)
     open(os.path.join(WEB, ".nojekyll"), "w").close()
     # 검색엔진에 걸리지 않게 한다 (주소를 아는 사람만 쓰는 앱)
     with io.open(os.path.join(WEB, "robots.txt"), "w", encoding="utf-8", newline="\n") as f:

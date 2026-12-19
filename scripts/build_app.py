@@ -6,10 +6,26 @@
 원문 전체를 gzip+base64로 파일 안에 넣고, 앱이 열릴 때 기기 안에서 펼친다.
 산출물: dist/산안법-조문찾기.html
 """
-import base64, collections, copy, gzip, io, json, os, re, sys, unicodedata
+import base64, collections, copy, gzip, hashlib, io, json, os, re, sys, unicodedata
 import html as html_mod
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def icon_data():
+    with open(os.path.join(ROOT, "web", "icons", "icon-180.png"), "rb") as f:
+        return "data:image/png;base64," + base64.b64encode(f.read()).decode("ascii")
+
+
+def icon_version():
+    digest = hashlib.sha256()
+    directory = os.path.join(ROOT, "web", "icons")
+    for name in sorted(os.listdir(directory)):
+        if name.endswith(".png"):
+            digest.update(name.encode())
+            with open(os.path.join(directory, name), "rb") as f:
+                digest.update(f.read())
+    return digest.hexdigest()[:12]
 
 # 법령 위계 → 배지 약호 · 색 단계 · 필터 묶음 · 계열
 # 계열은 본문의 "법 제4조" 처럼 짧게 부른 인용을 어느 법으로 풀지 가른다.
@@ -688,6 +704,8 @@ def slim(docs):
     """앱이 쓰지 않는 필드를 덜어내고, 별표를 읽기 좋은 꼴로 바꾼다."""
     from delegation import attach
     attach(docs)
+    from collect_changes import attach as attach_changes
+    attach_changes(docs)
     corpus = build_corpus(docs)
     # 원문에 "삭제 &lt;2023. 11. 14.&gt;" 처럼 HTML 기호가 글자로 들어와 있는 제목이 있다.
     # 그대로 두면 앱이 한 번 더 바꿔 내보내 기호가 그대로 보인다. 여기서 풀어 준다.
@@ -704,7 +722,8 @@ def slim(docs):
         hit, (" (법에 없는 조 %d건은 건너뜀)" % len(dropped)) if dropped else ""))
     print("아직 시행 안 된 벌칙·과태료를 붙인 조문 %d개" % attach_future_penalty(docs, corpus))
     keep_doc = {"법령명", "약칭", "법령구분", "법령번호", "소관부처", "공포일", "시행일", "링크",
-                "수집일", "조문", "별표", "약호", "단계", "군", "계", "예정일"}
+                "수집일", "조문", "별표", "약호", "단계", "군", "계", "예정일",
+                "변경이력시작일", "변경이력기준일"}
     for d in docs:
         # 언제 받아온 원문인지는 앱이 화면에 보여 줘야 한다. 출처 문자열에서 날짜만 빼 둔다.
         m = re.search(r"수집일\s*(\d{4}-\d{2}-\d{2})", d.get("출처") or "")
@@ -786,11 +805,14 @@ def main():
     cut = tpl.index("</style>") + len("</style>")
     html = ('<!doctype html>\n<html lang="ko">\n<head>\n<meta charset="utf-8">\n'
             + tpl[:cut] + "\n</head>\n<body>" + tpl[cut:] + "\n</body>\n</html>\n")
+    from industry_rules import rules_json
     for mark, value in (
         ("__HEAD_EXTRA__", ART_HEAD),
         ("__PAYLOAD__", '<script id="payload" type="text/plain">%s</script>' % b64),
         ("__DATA_LOADER__", ART_LOADER),
         ("__TAIL_EXTRA__", ""),
+        ("__INDUSTRY_RULES__", rules_json()),
+        ("__APP_ICON__", icon_data()),
     ):
         assert mark in html, "템플릿에 %s 자리가 없습니다" % mark
         html = html.replace(mark, value)

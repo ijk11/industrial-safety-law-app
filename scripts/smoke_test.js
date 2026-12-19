@@ -55,6 +55,112 @@
   /* 물려도 다음에 열면 다시 묻는다 — 저장해 두고 영영 묻지 않으면 안 된다 */
   ok("물려도 남겨 두지 않는다", localStorage.getItem("osh:instOff") === null);
   ok("이미 설치했으면 아예 안 물음", typeof installed === "function" && !installed());
+  /* 공포일·법령 전체 시행일이 최근이어도 바뀌지 않은 조문은 넣지 않는다. */
+  {
+    const docs = [{ 법령명: "검사용", 공포일: "2026-12-01", 시행일: "2026-12-01", 조문: [
+      { 조번호: "제1조", 조문시행일: "2026-12-01", 본문: "변경 없음 <개정 2020.1.1>" },
+      { 조번호: "제2조", 변경시행일: ["2025-12-19", "2026-02-01", "2026-12-19"] },
+      { 조번호: "제3조", 변경시행일: ["2025-12-18"] },
+      { 조번호: "제4조", 예정: [{ 시행일: "2026-12-19" }, { 시행일: "2026-12-20" }, { 시행일: "2027-01-01" }] },
+      { 조번호: "제5조", 변경시행일: ["2026-12-21"] }
+    ] }];
+    const c = changeItems("2026-12-19", docs);
+    ok("최근 변경에 법령 전체 시행일을 쓰지 않음", !c.recent.some(x => x.a.조번호 === "제1조"));
+    ok("최근 1년은 시작일·오늘 포함, 기간 밖 제외", c.recent.length === 2 &&
+      c.recent.some(x => x.a.조번호 === "제2조") && !c.recent.some(x => x.a.조번호 === "제3조"));
+    ok("같은 조문은 최근 시행일로 한 번만", c.recent.filter(x => x.a.조번호 === "제2조").length === 1 &&
+      c.recent.find(x => x.a.조번호 === "제2조").date === "2026-12-19");
+    ok("시행일 당일은 예정에서 최근으로 이동", c.recent.some(x => x.a.조번호 === "제4조") &&
+      c.upcoming.length === 1 && c.upcoming[0].date === "2026-12-20");
+    ok("단계 시행은 가까운 날짜와 남은 단계 수", c.upcoming[0].dates.length === 2);
+    const upcomingDates = changeDateGroups(c.upcoming), recentDates = changeDateGroups(c.recent);
+    ok("날짜 카드에는 다음 시행 단계도 포함", upcomingDates.map(g => g.date).join(",") === "2026-12-20,2027-01-01" &&
+      upcomingDates.every(g => g.items.length === 1));
+    ok("최근 변경도 각 시행일마다 모음", recentDates.map(g => g.date).join(",") === "2026-12-19,2026-02-01,2025-12-19" &&
+      recentDates[0].items.length === 2);
+    ok("같은 날짜에는 같은 조문을 중복하지 않음", upcomingDates.concat(recentDates).every(g =>
+      new Set(g.items.map(x => x.key)).size === g.items.length));
+    ok("미래 변경 이력을 최근 시행으로 세지 않음", !c.recent.some(x => x.a.조번호 === "제5조"));
+    ok("윤년에도 정확히 1년 전 날짜", yearBefore("2024-02-29") === "2023-02-28");
+    ok("빈 법령 목록도 표시 가능", changeItems("2026-12-19", []).recent.length === 0);
+    ok("홈에서 네 기능을 카드로 표시", document.querySelectorAll("#v-search .feature").length === 4 &&
+      $$("#v-search .feature").dataset.advGo === "changes");
+    ok("기능 카드는 저장한 조문보다 먼저", !!$$("#v-search .features") &&
+      ($$("#v-search .features").compareDocumentPosition($$("#v-search .sec")) & Node.DOCUMENT_POSITION_FOLLOWING));
+    const data = changeItems();
+    ok("변경 목록의 모든 조문을 열 수 있음", data.upcoming.concat(data.recent).every(x => BYKEY.has(x.key)));
+    ok("시행 예정은 가까운 순서", data.upcoming.every((x, i, a) => !i || a[i - 1].date <= x.date));
+    ok("최근 시행은 최신 순서", data.recent.every((x, i, a) => !i || a[i - 1].date >= x.date));
+    ok("고시 전부개정도 최근 시행에 포함", changeItems("2026-12-19").recent.filter(x =>
+      DOCS[x.d].법령명 === "사업장 위험성평가에 관한 지침").length === 34);
+    $$('#v-search [data-adv-go="changes"]').click(); await wait(150);
+    ok("홈 카드로 변경 목록 진입", tab === "adv" && advPage === "changes" && txt($$("#advback")) === "첫 화면");
+    ok("시행 예정은 날짜 카드부터 표시", document.querySelectorAll(".datecard").length > 0 && !$$(".changecard"));
+    const upcomingDateValues = [...document.querySelectorAll("[data-change-day]")].map(e => e.dataset.changeDay);
+    ok("시행 예정 날짜 카드는 가까운 순서", upcomingDateValues.every((d, i, a) => !i || a[i - 1] <= d));
+    ok("실제 시행일 기준을 표시", /실제 변경 시행일/.test(txt($$("#v-adv .changenote"))));
+    $$('#v-adv [data-change-kind="recent"]').click(); await wait(100);
+    const select = $$("#changedoc");
+    select.value = String(DOCS.findIndex(x => x.법령명 === "사업장 위험성평가에 관한 지침"));
+    select.dispatchEvent(new Event("change", { bubbles: true })); await wait(100);
+    ok("법령 선택도 먼저 날짜 카드로 표시", document.querySelectorAll(".datecard").length === 1 &&
+      /34개/.test(txt($$(".datecard .dccount"))) && !$$(".changecard"));
+    $$('#v-adv [data-change-day="2026-11-04"]').click(); await wait(100);
+    ok("법령 선택으로 해당 조문만 표시", document.querySelectorAll("#v-adv .changecard").length === 34 &&
+      [...document.querySelectorAll("#v-adv .changecard .doc")].every(e => txt(e) === "사업장 위험성평가에 관한 지침"));
+    ok("고른 날짜의 조문만 표시", changeDay === "2026-11-04" &&
+      [...document.querySelectorAll(".changecard")].every(e => e.dataset.changeDate === changeDay));
+    const picked = $$("#v-adv [data-change-key]").dataset.changeKey;
+    $$("#v-adv [data-change-key]").click(); await wait(100);
+    ok("변경 목록에서 전후 비교로 이동", advPage === "compare" && compareKey === picked && $$("#reader").hidden);
+    ok("이전·이후 원문과 변경 표시", document.querySelectorAll(".comparehead>div").length === 2 && !!$$(".comparerow ins,.comparerow del"));
+    const beforeN = document.querySelectorAll(".comparerow").length;
+    $$("#compareonly").checked = false; $$("#compareonly").dispatchEvent(new Event("change"));
+    ok("원문 전체도 비교 가능", document.querySelectorAll(".comparerow").length >= beforeN && !compareOnly);
+    $$(".compareopen").click(); await wait(100);
+    ok("비교에서 수록 원문으로 이동", cur && cur.key === picked && !$$("#reader").hidden);
+    history.back(); await wait(150);
+    ok("원문에서 뒤로가면 비교 유지", $$("#reader").hidden && advPage === "compare" && !compareOnly);
+    $$("#compareback").click(); await wait(150);
+    ok("비교에서 뒤로가면 날짜와 필터 유지", advPage === "changes" && changeKind === "recent" && changeDay === "2026-11-04" &&
+      $$("#changedoc").value === String(DOCS.findIndex(x => x.법령명 === "사업장 위험성평가에 관한 지침")));
+    $$("#changedateback").click(); await wait(150);
+    ok("날짜 다시 고르기로 카드 목록 복귀", changeDay === "" && !!$$(".datecard") && !$$(".changecard"));
+    $$(".datecard").click(); await wait(100); history.back(); await wait(150);
+    ok("브라우저 뒤로가기도 날짜 카드로 복귀", changeDay === "" && !!$$(".datecard") && !$$(".changecard"));
+    $$("#advback").click(); await wait(150);
+    ok("홈에서 들어왔으면 첫 화면으로 복귀", tab === "search" && !!$$("#v-search .features"));
+    for (const id of ["pen", "scale", "rand"]) {
+      $$('#v-search [data-adv-go="' + id + '"]').click(); await wait(100);
+      ok("홈 카드로 기존 기능 진입: " + id, tab === "adv" && advPage === id);
+      $$("#advback").click(); await wait(100);
+    }
+  }
+  {
+    const pairs = [["가 나 다", "가 새말 다"], ["", "신설"], ["삭제", ""], ["<script>x</script>", "<img onerror=x>"],
+      ["가".repeat(600) + "옛", "나".repeat(600) + "새"]];
+    pairs.forEach(([a, b], i) => {
+      const ops = diffSequence(Array.from(a), Array.from(b));
+      ok("비교 원문 보존 " + i, ops.filter(o => o.type !== 1).map(o => o.value).join("") === a &&
+        ops.filter(o => o.type !== -1).map(o => o.value).join("") === b);
+    });
+    const html = inlineComparison('<img src=x>', '<script>alert(1)</script>').join("");
+    ok("비교 원문의 태그를 실행하지 않음", !/<img|<script/.test(html) && /&lt;/.test(html));
+    const all = changeItems();
+    ok("모든 변경 목록에 실제 비교 원문 존재", all.upcoming.concat(all.recent).every(item =>
+      comparisonEvents(BYKEY.get(item.key)).some(p => p.시행일 === item.date && (p.전 || p.후))));
+    ok("모든 날짜 카드의 조문에도 비교 원문 존재", changeDateGroups(all.upcoming).concat(changeDateGroups(all.recent))
+      .every(g => g.items.every(item => comparisonEvents(BYKEY.get(item.key)).some(p => p.시행일 === g.date && (p.전 || p.후)))));
+    const doc = DOCS.find(d => d.법령명 === "사업장 위험성평가에 관한 지침");
+    const definition = doc.조문.find(a => a.조번호 === "제2조");
+    ok("전부개정은 이동한 같은 제목의 조문과 비교", definition.변경비교[0].전.조번호 === "제3조" &&
+      definition.변경비교[0].전.제목 === definition.제목);
+    const stages = RECS.find(r => !r.kind && (DOCS[r.d].조문[r.i].예정 || []).length > 1);
+    const source = DOCS[stages.d].조문[stages.i].예정.slice().sort((a, b) => a.시행일.localeCompare(b.시행일));
+    const events = comparisonEvents(stages);
+    ok("단계 시행은 바로 앞 단계와 비교", comparisonText(events.find(p => p.시행일 === source[1].시행일).전) ===
+      comparisonText({ ...source[0], 조번호: stages.no }));
+  }
   ok("법령 66건 적재", typeof DOCS !== "undefined" && DOCS.length === 66, typeof DOCS !== "undefined" ? DOCS.length : "DOCS 없음");
   ok("색인 3000건 이상", typeof RECS !== "undefined" && RECS.length >= 3000, typeof RECS !== "undefined" ? RECS.length : "-");
   /* 서식(별지 서식)은 빈칸 채우는 양식이라 싣지 않는다. 별표만 남는다 */
@@ -788,9 +894,9 @@
      !$$("#v-adv .sec") && /인터넷 없이 찾습니다/.test(txt($$("#v-adv .advnote"))),
      txt($$("#v-adv .advnote")).slice(0, 34));
   ok("소개에 법적 효력을 밝힘", /법적 효력은 원문에 있습니다/.test(txt($$("#v-adv .advnote"))));
-  ok("첫 화면은 벌칙 모아보기를 맨 위에 둔 다섯 갈래",
-     document.querySelectorAll("#v-adv .row").length === 5 &&
-     $$("#v-adv .row").dataset.advGo === "pen" && !$$("#v-adv .artgrid") && !$$("#v-adv .band"),
+  ok("기타 첫 화면은 변경 모아보기를 맨 위에 둔 여섯 갈래",
+     document.querySelectorAll("#v-adv .row").length === 6 &&
+     $$("#v-adv .row").dataset.advGo === "changes" && !$$("#v-adv .artgrid") && !$$("#v-adv .band"),
      [...document.querySelectorAll("#v-adv .row .t")].map(e => txt(e)).join(" / "));
   /* 기초 법지식은 걷어냈다. 자취가 남으면 눌러도 빈 화면이 뜬다 */
   ok("기초 법지식은 남아 있지 않음",
@@ -798,6 +904,22 @@
 
   $$('#v-adv [data-adv-go="pen"]').click(); await wait(500);
   const grid = () => [...document.querySelectorAll("#v-adv .artgrid button")];
+  ok("벌칙 모아보기는 10개 유형 카드로 시작", document.querySelectorAll(".pentype").length === 10 && !grid().length);
+  ok("제재 유형의 모든 근거가 수록 원문에 연결", PEN_TYPES.every(t => (t.groups || []).every(g =>
+    g[2].every(([name, no]) => RECS.some(r => DOCS[r.d].법령명 === name && r.no === no)))));
+  for (const kind of ["surcharge", "business", "register", "permit", "stop", "refund", "publish", "education"]) {
+    $$('#v-adv [data-pen-kind="' + kind + '"]').click(); await wait(100);
+    ok("유형별 근거 진입: " + kind, advWhat === kind && !!$$(".penrefs") && !$$(".reflink.off"));
+    if (kind === "business") ok("영업정지는 요청과 직접 처분을 구분", /관계기관에.*요청/.test(txt($$("#v-adv"))) && /허가대상물질/.test(txt($$("#v-adv"))));
+    const key = $$(".penrefs [data-key]").dataset.key;
+    $$(".penrefs [data-key]").click(); await wait(80);
+    ok("유형별 근거 원문 열기: " + kind, cur && cur.key === key);
+    history.back(); await wait(100);
+    ok("근거에서 뒤로가면 유형 유지: " + kind, $$("#reader").hidden && advWhat === kind);
+    history.back(); await wait(100);
+    ok("유형에서 뒤로가면 카드 목록: " + kind, document.querySelectorAll(".pentype").length === 10);
+  }
+  $$('#v-adv [data-pen-kind="fine"]').click(); await wait(100);
   ok("벌칙 모아보기로 들어감", /벌칙 모아보기/.test(txt($$("#v-adv .crumb"))) && grid().length > 60, grid().length + "개");
   ok("벌칙 모아보기에서 옮긴 개념 설명 제거", !/행정질서벌|전과가 남|수사·기소/.test(txt($$("#v-adv"))));
   const chaps = () => [...document.querySelectorAll("#v-adv .chap")];
@@ -806,64 +928,94 @@
      chaps().every(c => /\d+$/.test(txt(c))) &&
      [...document.querySelectorAll("#v-adv .artgrid")].reduce((n, g) => n + g.querySelectorAll("button").length, 0) === grid().length);
   const fineN = grid().length;
-  $$('#v-adv [data-adv="pun"]').click(); await wait(400);
+  $$('#v-adv [data-pen-kind="pun"]').click(); await wait(400);
   ok("형벌로 전환", grid().length > 20 && grid().length !== fineN, grid().length + "개");
   ok("전환 단추가 켜짐", txt($$("#v-adv .seg button.on")).indexOf("형벌") >= 0);
-  $$('#v-adv [data-adv="fine"]').click(); await wait(400);
+  $$('#v-adv [data-pen-kind="fine"]').click(); await wait(400);
   ok("과태료로 되돌아옴", grid().length === fineN);
   grid()[0].click(); await wait(500);
   ok("모아보기에서 조문 열림", !$$("#reader").hidden && !!$$("#rbody .pen"), txt($$("#rno")).slice(0, 24));
   history.back(); await wait(450);
   ok("뒤로가기: 모아보기로 복귀", !!$$("#v-adv .artgrid"));
-  history.back(); await wait(500);
-  ok("뒤로가기: 기타 첫 화면으로", document.querySelectorAll("#v-adv .row").length === 5 && !$$("#v-adv .crumb"));
+  $$('#v-adv [data-pen-kind=""]').click(); await wait(150);
+  ok("종류 다시 고르기로 카드 목록", document.querySelectorAll(".pentype").length === 10);
+  $$("#advback").click(); await wait(150);
+  ok("뒤로가기: 기타 첫 화면으로", document.querySelectorAll("#v-adv .row").length === 6 && !$$("#v-adv .crumb"));
 
-  /* 상시근로자 기준표는 정리한 것이라, 근거가 실제 조문에 닿는지가 생명이다.
-     법이 개정돼 조문 번호가 바뀌면 여기서 먼저 걸린다. */
-  $$('#v-adv [data-adv-go="scale"]').click(); await wait(500);
-  ok("규모별 의무로 들어감", /규모별 의무/.test(txt($$("#v-adv .crumb"))));
-  /* 접혀 있는 칸도 DOM 에는 이미 있다. 눈에 보이는 것만 센다 */
-  const seen = () => [...document.querySelectorAll("#v-adv .scale>li")].filter(e => e.offsetParent !== null);
-  const bands = seen();
-  ok("눈금이 이어진 줄 위에", !!$$("#v-adv .scale") && bands.length === 7, bands.length + "눈금");
-  ok("눈금이 작은 수부터", txt(bands[0].querySelector(".tick")).indexOf("5명") >= 0, txt(bands[0].querySelector(".tick")));
-  ok("규모가 커지는 차례",
-     bands.map(e => parseInt(txt(e.querySelector(".tick")).replace(/,/g, ""), 10))
-       .every((n, i, a) => i === 0 || n > a[i - 1]),
-     bands.map(e => txt(e.querySelector(".tick"))).join(" → "));
-  /* 펼침 안쪽 목록까지 세지 않도록 직계 자식만 본다 */
-  ok("의무마다 근거가 붙음",
-     [...document.querySelectorAll("#v-adv .duty > li")].every(li => li.querySelector(".reflink")));
-  const dead = [...document.querySelectorAll("#v-adv .reflink.off")];
-  ok("근거가 모두 실제 조문에 닿음", dead.length === 0,
-     dead.length ? "끊김: " + dead.map(e => txt(e)).join(", ") : document.querySelectorAll("#v-adv .reflink").length + "개 모두 연결");
-  ok("건설공사 금액 기준은 접혀 있음", !!$$("#v-adv .fold") && $$("#" + $$("#v-adv .fold").dataset.sc).hidden);
-  $$("#v-adv .fold").click(); await wait(350);
-  ok("건설공사 기준을 눌러서 펼침", seen().length > bands.length,
-     bands.length + "눈금 → " + seen().length + "눈금");
-  /* 5명 미만은 무엇이 빠지는지가 핵심이다. 접혀 있다가 눌러야 펼쳐진다 */
-  const gone = $$("#v-adv .gone");
-  ok("5명 미만 상세는 접혀 있음", !!gone && gone.hidden);
-  $$("#v-adv .duty .open").click(); await wait(350);
-  ok("눌러서 무엇이 빠지는지 펼침", !$$("#v-adv .gone").hidden);
-  const gl = [...document.querySelectorAll("#v-adv .gone li")];
-  ok("빠지는 것을 조문 단위로", gl.length >= 6, gl.length + "가지");
-  ok("무엇이 왜 빠지는지 함께",
-     gl.every(li => li.querySelector(".g1") && li.querySelector(".g2")),
-     txt(gl[0].querySelector(".g1")));
-  const link = $$("#v-adv .reflink[data-key]");
-  const want = txt(link);
-  link.click(); await wait(550);
-  ok("근거를 눌러 조문으로", !$$("#reader").hidden, want + " → " + txt($$("#rwho")) + " " + txt($$("#rno")).slice(0, 16));
-  history.back(); await wait(450);
-  $$("#advback").click(); await wait(500);
-  ok("빵부스러기로 기타 첫 화면", document.querySelectorAll("#v-adv .row").length === 5);
+  /* 업종·적용 범위를 선택한 뒤에만 해당 규모 기준을 보여 준다. */
+  {
+  $$('#v-adv [data-adv-go="scale"]').click(); await wait(150);
+  ok("규모별 의무는 업종 카드부터", document.querySelectorAll('.industrygroup').length === 8 && !$$(".scale"));
+  $$('#v-adv [data-industry-group="manufacturing"]').click(); await wait(100);
+  ok("세부 업종을 고르기 전에는 의무를 단정하지 않음", !!$$("#industrychoice") && !$$(".scale"));
+  const profile = id => industryProfile(id);
+  const model = (id, options = {}) => industryModel(profile(id), { otherLaw: 'no', ...options });
+  const duty = (m, id, unit = 'people') => m[unit].find(x => x.id === id);
+  ok("식품과 1차 금속의 위원회 기준이 다름", duty(model('food'),'committee').at === 100 && duty(model('metal'),'committee').at === 50);
+  ok("같은 제조업에서도 책임자 기준이 다름", duty(model('food'),'responsible').at === 50 && duty(model('clothing'),'responsible').at === 100);
+  ok("안전·보건관리자 증원 구간도 업종별", duty(model('food'),'safety_two').at === 500 && duty(model('food'),'health_two').at === 1000 && duty(model('metal'),'health_two').at === 500);
+  ok("소프트웨어업은 300명 기준", ['responsible','committee','regulations'].every(id => duty(model('software'),id).at === 300));
+  ok("소프트웨어업에 관리자 의무를 일괄 부여하지 않음", !duty(model('software'),'safety') && !duty(model('software'),'health'));
+  ok("사진 처리업의 100명 선임 기준", duty(model('photo_processing'),'safety').at === 100 && duty(model('photo_processing'),'health').at === 100);
+  ok("담당자 20~49명은 대상 업종에만", !!duty(model('forestry'),'coordinator') && !!duty(model('industrial_repair'),'coordinator') && !duty(model('agriculture'),'coordinator'));
+  ok("건설 관계수급인은 안전관리자 100억원", duty(model('build_general'),'safety','cost').at === 50 && duty(model('build_sub'),'safety','cost').at === 100);
+  ok("토목의 위원회·전담 기준은 150억원", ['committee','safety_dedicated'].every(id => duty(model('build_civil'),id,'cost').at === 150 && duty(model('build_general'),id,'cost').at === 120));
+  ok("토목 보건관리자 기준은 1000억원", duty(model('build_civil'),'health','cost').at === 1000 && duty(model('build_general'),'health','cost').at === 800);
+  ok("건설 보건관리자 인원 기준도 함께", duty(model('build_general'),'health_people').at === 600);
+  ok("발주자의 조정자 의무를 시공업체에 섞지 않음", !!duty(model('build_owner'),'adjuster','cost') && !duty(model('build_general'),'adjuster','cost') && !duty(model('build_owner'),'safety','cost'));
+  const officeModel = model('food', { office: true });
+  ok("사무직 전용의 적용 제외 반영", !duty(officeModel,'responsible') && !duty(officeModel,'safety') && !duty(officeModel,'health') && !!duty(officeModel,'rest'));
+  ok("타법 적용은 미확인 상태에서 단정하지 않음", industryModel(profile('sand_mining')).needsSpecial);
+  const miningModel = model('sand_mining', { otherLaw: 'yes' });
+  ok("타법 적용 시 안전 일부 제외·보건 유지", !duty(miningModel,'safety') && !duty(miningModel,'responsible') && !!duty(miningModel,'health'));
+  ok("유해물질 고시 대상의 별도 보건 조건 반영", !!duty(model('software',{hazard:true}),'health'));
+  ok("분류 미확인 업종에는 자동 의무 판정 안 함", model('unknown').manual && !model('unknown').people.length);
+  const allModels = INDUSTRY_RULES.profiles.map(p => model(p.id));
+  const allRefs = allModels.flatMap(m => [...m.people,...m.cost,...m.notes].flatMap(x => x.refs || []));
+  ok("99개 세부 업종의 모든 근거가 연결", allRefs.length > 500 && allRefs.every(([name,no]) => RECS.some(r => DOCS[r.d].법령명 === name && r.no === no)), allRefs.length + '개 근거');
+  const chooseIndustry = async (group, id) => {
+    if (scaleGroup !== group) {
+      $$('#v-adv [data-industry-group=""]').click(); await wait(80);
+      $$('#v-adv [data-industry-group="' + group + '"]').click(); await wait(80);
+    }
+    $$("#industrychoice").value = id;
+    $$("#industrychoice").dispatchEvent(new Event('change',{bubbles:true})); await wait(100);
+  };
+  await chooseIndustry('manufacturing','food');
+  ok("세부 업종 선택으로 의무 표시", scaleIndustry === 'food' && !!$$(".scale") && !$$(".reflink.off"));
+  const marks = [...document.querySelectorAll('.scale[data-scale-unit="people"]>.stop')].map(e => +e.dataset.cutoff);
+  ok("선택 업종 눈금이 인원순", marks.length > 4 && marks.every((n,i,a)=>!i||a[i-1]<n));
+  ok("의무마다 근거 조문", [...document.querySelectorAll('.duty>li')].every(e=>e.querySelector('.reflink')));
+  $$("#industryoffice").checked=true; $$("#industryoffice").dispatchEvent(new Event('change',{bubbles:true}));
+  ok("사무직 전용 선택 시 관리체제 표시 조정", !$$("[data-duty=responsible]") && !$$("[data-duty=safety]") && !!$$("[data-duty=rest]"));
+  const link=$$("#v-adv .duty .reflink[data-key]");
+  const want=txt(link);link.click();await wait(150);
+  ok("업종별 근거 원문 열기", !$$("#reader").hidden, want);
+  history.back();await wait(200);
+  ok("원문에서 돌아오면 업종·조건 유지", scaleIndustry==='food'&&scaleOffice&&$$("#industryoffice").checked&&!$$("[data-duty=responsible]"));
+  await chooseIndustry('information','software');
+  ok("업종 변경 시 조건 초기화", scaleIndustry==='software'&&!scaleOffice&&!scaleHazard);
+  ok("소프트웨어 화면에 안전관리자를 임의 표시하지 않음", !$$("[data-duty=safety]")&&!!$$("[data-duty=responsible]"));
+  await chooseIndustry('construction','build_civil_sub');
+  ok("토목 관계수급인 공사금액·인원 기준 표시", !!$$(".scale[data-scale-unit=cost]")&&!!$$(".scale[data-scale-unit=people]")&&!!$$("[data-duty=health_people]"));
+  await chooseIndustry('construction','build_owner');
+  ok("발주자는 대장·조정자 공사기준", !!$$("[data-duty=ledger]")&&!!$$("[data-duty=adjuster]")&&!$$("[data-duty=safety]"));
+  history.back();await wait(180);
+  ok("뒤로가면 이전 세부 업종 복귀", scaleIndustry==='build_civil_sub'&&!!$$("[data-duty=safety]"));
+  await chooseIndustry('resources','sand_mining');
+  ok("타법 적용 선택을 먼저 요청", !!$$("#industryother")&&!$$(".duty"));
+  $$("#industryother").value='yes';$$("#industryother").dispatchEvent(new Event('change',{bubbles:true}));
+  ok("타법 적용 선택 결과 표시", !!$$("[data-duty=health]")&&!$$("[data-duty=safety]"));
+  $$("#advback").click();await wait(150);
+  ok("업종 화면에서 기타 첫 화면 복귀", document.querySelectorAll('#v-adv .row').length===6);
+  }
+
   /* 연락처가 뒤에 붙을 수 있다. 이름이 밝혀져 있는지만 본다 */
   ok("기타 탭 아래에 만든 사람", /^제작: 김익중/.test(txt($$("#v-adv .by"))), txt($$("#v-adv .by")));
 
   // 랜덤으로 조문 보기 — 한 장씩 무작위로, 옆으로 밀어 넘긴다
   ok("규모별 의무 바로 아래에 랜덤으로 조문 보기",
-     [...document.querySelectorAll("#v-adv .row")].map(e => e.dataset.advGo).join(",") === "pen,scale,rand,ver,set",
+     [...document.querySelectorAll("#v-adv .row")].map(e => e.dataset.advGo).join(",") === "changes,pen,scale,rand,ver,set",
      [...document.querySelectorAll("#v-adv .row .t")].map(e => txt(e)).join(" / "));
   $$('#v-adv [data-adv-go="rand"]').click(); await wait(500);
   ok("랜덤으로 조문 보기로 들어감", /랜덤으로 조문 보기/.test(txt($$("#v-adv .crumb"))) && !!$$("#rndcard"));
@@ -958,7 +1110,7 @@
     ok("기본 범위로 되돌림", JSON.stringify(store.get("randScope")) === '["법"]');
   }
   history.back(); await wait(500);
-  ok("뒤로가기: 랜덤에서 기타 첫 화면", document.querySelectorAll("#v-adv .row").length === 5 && !$$("#rndcard"));
+  ok("뒤로가기: 랜덤에서 기타 첫 화면", document.querySelectorAll("#v-adv .row").length === 6 && !$$("#rndcard"));
   ok("기본 범위 안내", /^산업안전보건법 조문 [\d,]+개에서/.test(txt($$('#v-adv [data-adv-go="rand"] .s'))),
      txt($$('#v-adv [data-adv-go="rand"] .s')));
 
@@ -1054,7 +1206,7 @@
     document.documentElement.removeAttribute("data-theme");
     $$("#advback").click(); await wait(400);
     ok("설정에서 기타 첫 화면으로",
-       document.querySelectorAll("#v-adv .row").length === 5 && !$$("#v-adv .crumb"));
+       document.querySelectorAll("#v-adv .row").length === 6 && !$$("#v-adv .crumb"));
   }
 
   document.querySelector('nav.tabs button[data-tab="search"]').click(); await wait(300);

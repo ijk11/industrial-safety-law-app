@@ -1,0 +1,1559 @@
+{
+ "version": 1,
+ "basis": "2026-11-29",
+ "defaults": {
+  "responsible": 100,
+  "safety": null,
+  "health": null,
+  "committee": 100,
+  "regulations": 100,
+  "coordinator": false,
+  "overall": 100,
+  "training": "normal",
+  "exemption": "none",
+  "special": false
+ },
+ "groups": [
+  {
+   "id": "manufacturing",
+   "label": "제조업",
+   "description": "식품·화학·금속·기계 등 세부 제조업"
+  },
+  {
+   "id": "construction",
+   "label": "건설업",
+   "description": "일반·토목·관계수급인·발주자"
+  },
+  {
+   "id": "resources",
+   "label": "농림어업·광업·환경·에너지",
+   "description": "자원·발전·상하수·폐기물"
+  },
+  {
+   "id": "distribution",
+   "label": "유통·운수·숙박·음식점",
+   "description": "도소매·운송·창고·수리"
+  },
+  {
+   "id": "information",
+   "label": "정보통신·금융·방송",
+   "description": "소프트웨어·정보·출판·금융"
+  },
+  {
+   "id": "professional",
+   "label": "전문·사업지원·부동산",
+   "description": "연구·사진·시설관리·임대"
+  },
+  {
+   "id": "health_education",
+   "label": "보건·복지·교육",
+   "description": "병원·돌봄·교육기관"
+  },
+  {
+   "id": "public_personal",
+   "label": "공공·문화·개인서비스",
+   "description": "공공행정·예술·스포츠·개인서비스"
+  }
+ ],
+ "profiles": [
+  {
+   "id": "food",
+   "group": "manufacturing",
+   "label": "식료품·음료 제조업",
+   "responsible": 50,
+   "safety": [
+    50,
+    500
+   ],
+   "health": [
+    50,
+    1000
+   ],
+   "coordinator": true
+  },
+  {
+   "id": "tobacco",
+   "group": "manufacturing",
+   "label": "담배 제조업",
+   "responsible": 100,
+   "safety": [
+    50,
+    1000
+   ],
+   "health": [
+    50,
+    1000
+   ],
+   "coordinator": true
+  },
+  {
+   "id": "textile",
+   "group": "manufacturing",
+   "label": "섬유제품 제조업 (염색·정리·마무리 가공 제외)",
+   "responsible": 100,
+   "safety": [
+    50,
+    500
+   ],
+   "health": [
+    50,
+    1000
+   ],
+   "coordinator": true
+  },
+  {
+   "id": "textile_finish",
+   "group": "manufacturing",
+   "label": "섬유제품 염색·정리·마무리 가공업",
+   "responsible": 100,
+   "safety": [
+    50,
+    500
+   ],
+   "health": [
+    50,
+    500
+   ],
+   "coordinator": true
+  },
+  {
+   "id": "clothing",
+   "group": "manufacturing",
+   "label": "의복 제조업 (모피제품·모피 액세서리 제외)",
+   "responsible": 100,
+   "safety": [
+    50,
+    1000
+   ],
+   "health": [
+    50,
+    1000
+   ],
+   "coordinator": true
+  },
+  {
+   "id": "fur_clothes",
+   "group": "manufacturing",
+   "label": "모피제품·모피 액세서리 제조업",
+   "responsible": 100,
+   "safety": [
+    50,
+    1000
+   ],
+   "health": [
+    50,
+    500
+   ],
+   "coordinator": true
+  },
+  {
+   "id": "leather",
+   "group": "manufacturing",
+   "label": "원피가공·가죽 제조업",
+   "responsible": 100,
+   "safety": [
+    50,
+    1000
+   ],
+   "health": [
+    50,
+    1000
+   ],
+   "coordinator": true
+  },
+  {
+   "id": "fur_leather",
+   "group": "manufacturing",
+   "label": "모피·가죽 제조업 (원피가공·가죽 제조 제외)",
+   "responsible": 100,
+   "safety": [
+    50,
+    1000
+   ],
+   "health": [
+    50,
+    500
+   ],
+   "coordinator": true
+  },
+  {
+   "id": "shoes",
+   "group": "manufacturing",
+   "label": "신발·신발부분품 제조업",
+   "responsible": 100,
+   "safety": [
+    50,
+    1000
+   ],
+   "health": [
+    50,
+    500
+   ],
+   "coordinator": true
+  },
+  {
+   "id": "wood",
+   "group": "manufacturing",
+   "label": "목재·나무제품 제조업 (가구 제외)",
+   "responsible": 50,
+   "safety": [
+    50,
+    500
+   ],
+   "health": [
+    50,
+    1000
+   ],
+   "coordinator": true,
+   "committee": 50
+  },
+  {
+   "id": "paper",
+   "group": "manufacturing",
+   "label": "펄프·종이·종이제품 제조업",
+   "responsible": 50,
+   "safety": [
+    50,
+    500
+   ],
+   "health": [
+    50,
+    1000
+   ],
+   "coordinator": true
+  },
+  {
+   "id": "printing",
+   "group": "manufacturing",
+   "label": "인쇄·기록매체 복제업",
+   "responsible": 100,
+   "safety": [
+    50,
+    1000
+   ],
+   "health": [
+    50,
+    1000
+   ],
+   "coordinator": true
+  },
+  {
+   "id": "petroleum",
+   "group": "manufacturing",
+   "label": "코크스·연탄·석유정제품 제조업",
+   "responsible": 50,
+   "safety": [
+    50,
+    500
+   ],
+   "health": [
+    50,
+    500
+   ],
+   "coordinator": true
+  },
+  {
+   "id": "chemicals",
+   "group": "manufacturing",
+   "label": "화학물질·화학제품 제조업 (아래 별도 업종·의약품 제외)",
+   "responsible": 50,
+   "safety": [
+    50,
+    500
+   ],
+   "health": [
+    50,
+    500
+   ],
+   "coordinator": true,
+   "committee": 50
+  },
+  {
+   "id": "cosmetics",
+   "group": "manufacturing",
+   "label": "세제·화장품·광택제 제조업",
+   "responsible": 50,
+   "safety": [
+    50,
+    500
+   ],
+   "health": [
+    50,
+    500
+   ],
+   "coordinator": true
+  },
+  {
+   "id": "chemical_fiber",
+   "group": "manufacturing",
+   "label": "화학섬유 제조업",
+   "responsible": 50,
+   "safety": [
+    50,
+    500
+   ],
+   "health": [
+    50,
+    500
+   ],
+   "coordinator": true
+  },
+  {
+   "id": "pharma",
+   "group": "manufacturing",
+   "label": "의료용 물질·의약품 제조업",
+   "responsible": 50,
+   "safety": [
+    50,
+    500
+   ],
+   "health": [
+    50,
+    500
+   ],
+   "coordinator": true
+  },
+  {
+   "id": "rubber",
+   "group": "manufacturing",
+   "label": "고무·플라스틱제품 제조업",
+   "responsible": 50,
+   "safety": [
+    50,
+    500
+   ],
+   "health": [
+    50,
+    500
+   ],
+   "coordinator": true
+  },
+  {
+   "id": "nonmetal",
+   "group": "manufacturing",
+   "label": "비금속 광물제품 제조업",
+   "responsible": 50,
+   "safety": [
+    50,
+    500
+   ],
+   "health": [
+    50,
+    500
+   ],
+   "coordinator": true,
+   "committee": 50
+  },
+  {
+   "id": "metal",
+   "group": "manufacturing",
+   "label": "1차 금속 제조업",
+   "responsible": 50,
+   "safety": [
+    50,
+    500
+   ],
+   "health": [
+    50,
+    500
+   ],
+   "coordinator": true,
+   "committee": 50,
+   "overall": 50
+  },
+  {
+   "id": "metal_products",
+   "group": "manufacturing",
+   "label": "금속가공제품 제조업 (기계·가구 제외)",
+   "responsible": 50,
+   "safety": [
+    50,
+    500
+   ],
+   "health": [
+    50,
+    500
+   ],
+   "coordinator": true,
+   "committee": 50
+  },
+  {
+   "id": "electronics",
+   "group": "manufacturing",
+   "label": "전자부품·컴퓨터·영상·음향·통신장비 제조업",
+   "responsible": 50,
+   "safety": [
+    50,
+    500
+   ],
+   "health": [
+    50,
+    500
+   ],
+   "coordinator": true
+  },
+  {
+   "id": "precision",
+   "group": "manufacturing",
+   "label": "의료·정밀·광학기기·시계 제조업",
+   "responsible": 50,
+   "safety": [
+    50,
+    500
+   ],
+   "health": [
+    50,
+    1000
+   ],
+   "coordinator": true
+  },
+  {
+   "id": "electrical",
+   "group": "manufacturing",
+   "label": "전기장비 제조업",
+   "responsible": 50,
+   "safety": [
+    50,
+    500
+   ],
+   "health": [
+    50,
+    500
+   ],
+   "coordinator": true
+  },
+  {
+   "id": "machinery",
+   "group": "manufacturing",
+   "label": "기타 기계·장비 제조업 (사무용 제외)",
+   "responsible": 50,
+   "safety": [
+    50,
+    500
+   ],
+   "health": [
+    50,
+    500
+   ],
+   "coordinator": true,
+   "committee": 50
+  },
+  {
+   "id": "office_machinery",
+   "group": "manufacturing",
+   "label": "사무용 기계·장비 제조업",
+   "responsible": 50,
+   "safety": [
+    50,
+    500
+   ],
+   "health": [
+    50,
+    500
+   ],
+   "coordinator": true
+  },
+  {
+   "id": "automotive",
+   "group": "manufacturing",
+   "label": "자동차·트레일러 제조업",
+   "responsible": 50,
+   "safety": [
+    50,
+    500
+   ],
+   "health": [
+    50,
+    500
+   ],
+   "coordinator": true,
+   "committee": 50
+  },
+  {
+   "id": "shipbuilding",
+   "group": "manufacturing",
+   "label": "선박·보트 건조업",
+   "responsible": 50,
+   "safety": [
+    50,
+    500
+   ],
+   "health": [
+    50,
+    500
+   ],
+   "coordinator": true,
+   "committee": 50,
+   "overall": 50
+  },
+  {
+   "id": "combat_vehicle",
+   "group": "manufacturing",
+   "label": "전투용 차량 제조업",
+   "responsible": 50,
+   "safety": [
+    50,
+    500
+   ],
+   "health": [
+    50,
+    500
+   ],
+   "coordinator": true
+  },
+  {
+   "id": "transport_equipment",
+   "group": "manufacturing",
+   "label": "기타 운송장비 제조업 (선박·보트·전투용 차량 제외)",
+   "responsible": 50,
+   "safety": [
+    50,
+    500
+   ],
+   "health": [
+    50,
+    500
+   ],
+   "coordinator": true,
+   "committee": 50
+  },
+  {
+   "id": "furniture",
+   "group": "manufacturing",
+   "label": "가구 제조업",
+   "responsible": 50,
+   "safety": [
+    50,
+    500
+   ],
+   "health": [
+    50,
+    500
+   ],
+   "coordinator": true
+  },
+  {
+   "id": "other_products",
+   "group": "manufacturing",
+   "label": "기타 제품 제조업",
+   "responsible": 50,
+   "safety": [
+    50,
+    500
+   ],
+   "health": [
+    50,
+    1000
+   ],
+   "coordinator": true
+  },
+  {
+   "id": "industrial_repair",
+   "group": "manufacturing",
+   "label": "산업용 기계·장비 수리업",
+   "safety": [
+    50,
+    500
+   ],
+   "health": [
+    50,
+    1000
+   ],
+   "coordinator": true
+  },
+  {
+   "id": "build_general",
+   "group": "construction",
+   "label": "건설공사 · 일반 시공",
+   "construction": true,
+   "civil": false,
+   "subcontractor": false
+  },
+  {
+   "id": "build_sub",
+   "group": "construction",
+   "label": "건설공사 · 관계수급인",
+   "construction": true,
+   "civil": false,
+   "subcontractor": true
+  },
+  {
+   "id": "build_civil",
+   "group": "construction",
+   "label": "토목공사 · 일반 시공",
+   "construction": true,
+   "civil": true,
+   "subcontractor": false
+  },
+  {
+   "id": "build_civil_sub",
+   "group": "construction",
+   "label": "토목공사 · 관계수급인",
+   "construction": true,
+   "civil": true,
+   "subcontractor": true
+  },
+  {
+   "id": "build_owner",
+   "group": "construction",
+   "label": "건설공사 발주자",
+   "construction": true,
+   "owner": true
+  },
+  {
+   "id": "agriculture",
+   "group": "resources",
+   "label": "농업",
+   "safety": [
+    50,
+    1000
+   ],
+   "health": [
+    50,
+    5000
+   ],
+   "responsible": 300,
+   "committee": 300,
+   "regulations": 300,
+   "training": "under50"
+  },
+  {
+   "id": "forestry",
+   "group": "resources",
+   "label": "임업",
+   "safety": [
+    50,
+    1000
+   ],
+   "health": [
+    50,
+    5000
+   ],
+   "coordinator": true
+  },
+  {
+   "id": "fishing",
+   "group": "resources",
+   "label": "어업",
+   "safety": [
+    50,
+    1000
+   ],
+   "health": [
+    50,
+    5000
+   ],
+   "responsible": 300,
+   "committee": 300,
+   "regulations": 300,
+   "training": "under50"
+  },
+  {
+   "id": "sand_mining",
+   "group": "resources",
+   "label": "토사석 광업",
+   "safety": [
+    50,
+    500
+   ],
+   "health": [
+    50,
+    500
+   ],
+   "responsible": 50,
+   "committee": 50,
+   "overall": 50,
+   "special": true
+  },
+  {
+   "id": "other_mining",
+   "group": "resources",
+   "label": "그 밖의 광업 (광업 지원 서비스업 제외)",
+   "safety": null,
+   "health": [
+    50,
+    500
+   ],
+   "special": true
+  },
+  {
+   "id": "mining_support",
+   "group": "resources",
+   "label": "광업 지원 서비스업",
+   "safety": null,
+   "health": null
+  },
+  {
+   "id": "power",
+   "group": "resources",
+   "label": "발전업 (원자력 제외)",
+   "safety": [
+    50,
+    500
+   ],
+   "health": [
+    50,
+    5000
+   ]
+  },
+  {
+   "id": "nuclear",
+   "group": "resources",
+   "label": "원자력 발전업",
+   "safety": [
+    50,
+    500
+   ],
+   "health": [
+    50,
+    5000
+   ],
+   "special": true
+  },
+  {
+   "id": "utilities",
+   "group": "resources",
+   "label": "전기·가스·증기·공기조절 공급업 (발전업 제외)",
+   "safety": [
+    50,
+    1000
+   ],
+   "health": [
+    50,
+    5000
+   ]
+  },
+  {
+   "id": "water",
+   "group": "resources",
+   "label": "수도업",
+   "safety": [
+    50,
+    1000
+   ],
+   "health": [
+    50,
+    5000
+   ]
+  },
+  {
+   "id": "sewage",
+   "group": "resources",
+   "label": "하수·폐수·분뇨 처리업",
+   "safety": [
+    50,
+    1000
+   ],
+   "health": [
+    50,
+    5000
+   ],
+   "coordinator": true
+  },
+  {
+   "id": "waste",
+   "group": "resources",
+   "label": "폐기물 수집·운반·처리업 (해체·선별·원료 재생 제외)",
+   "safety": [
+    50,
+    500
+   ],
+   "health": [
+    50,
+    5000
+   ],
+   "coordinator": true
+  },
+  {
+   "id": "recycling",
+   "group": "resources",
+   "label": "해체·선별·원료 재생업",
+   "safety": [
+    50,
+    500
+   ],
+   "health": [
+    50,
+    500
+   ],
+   "responsible": 50,
+   "coordinator": true
+  },
+  {
+   "id": "restoration",
+   "group": "resources",
+   "label": "환경 정화·복원업",
+   "safety": [
+    50,
+    500
+   ],
+   "health": [
+    50,
+    5000
+   ],
+   "coordinator": true,
+   "training": "under50"
+  },
+  {
+   "id": "wholesale",
+   "group": "distribution",
+   "label": "도매업",
+   "safety": [
+    50,
+    1000
+   ],
+   "health": [
+    50,
+    5000
+   ]
+  },
+  {
+   "id": "retail",
+   "group": "distribution",
+   "label": "소매업 (자동차 제외)",
+   "safety": [
+    50,
+    1000
+   ],
+   "health": [
+    50,
+    5000
+   ],
+   "training": "under50"
+  },
+  {
+   "id": "auto_sales",
+   "group": "distribution",
+   "label": "자동차·부품 판매업",
+   "safety": [
+    50,
+    1000
+   ],
+   "health": [
+    50,
+    5000
+   ]
+  },
+  {
+   "id": "auto_repair",
+   "group": "distribution",
+   "label": "자동차 종합·전문 수리업",
+   "safety": [
+    50,
+    500
+   ],
+   "health": [
+    50,
+    500
+   ],
+   "responsible": 50
+  },
+  {
+   "id": "transport",
+   "group": "distribution",
+   "label": "운수·창고업 (아래 타법 적용 업종 제외)",
+   "safety": [
+    50,
+    500
+   ],
+   "health": [
+    50,
+    5000
+   ]
+  },
+  {
+   "id": "air_transport",
+   "group": "distribution",
+   "label": "항공안전법 적용 여부를 확인할 항공 관련 사업",
+   "safety": [
+    50,
+    500
+   ],
+   "health": [
+    50,
+    5000
+   ],
+   "special": true
+  },
+  {
+   "id": "ship_transport",
+   "group": "distribution",
+   "label": "선박안전법 적용 여부를 확인할 선박 관련 사업",
+   "safety": [
+    50,
+    500
+   ],
+   "health": [
+    50,
+    5000
+   ],
+   "special": true
+  },
+  {
+   "id": "hospitality",
+   "group": "distribution",
+   "label": "숙박·음식점업",
+   "safety": [
+    50,
+    1000
+   ],
+   "health": [
+    50,
+    5000
+   ]
+  },
+  {
+   "id": "software",
+   "group": "information",
+   "label": "소프트웨어 개발·공급업",
+   "safety": null,
+   "health": null,
+   "responsible": 300,
+   "committee": 300,
+   "regulations": 300,
+   "training": "exceptSpecial"
+  },
+  {
+   "id": "programming",
+   "group": "information",
+   "label": "컴퓨터 프로그래밍·시스템 통합·관리업",
+   "safety": null,
+   "health": null,
+   "responsible": 300,
+   "committee": 300,
+   "regulations": 300,
+   "training": "exceptSpecial"
+  },
+  {
+   "id": "streaming",
+   "group": "information",
+   "label": "영상·오디오물 제공 서비스업",
+   "safety": null,
+   "health": null,
+   "responsible": 300,
+   "committee": 300,
+   "regulations": 300,
+   "training": "exceptSpecial"
+  },
+  {
+   "id": "information_service",
+   "group": "information",
+   "label": "정보서비스업",
+   "safety": null,
+   "health": null,
+   "responsible": 300,
+   "committee": 300,
+   "regulations": 300,
+   "training": "exceptSpecial"
+  },
+  {
+   "id": "finance",
+   "group": "information",
+   "label": "금융·보험업",
+   "safety": null,
+   "health": null,
+   "responsible": 300,
+   "committee": 300,
+   "regulations": 300,
+   "training": "exceptSpecial"
+  },
+  {
+   "id": "publishing",
+   "group": "information",
+   "label": "서적·잡지·기타 인쇄물 출판업",
+   "safety": [
+    50,
+    500
+   ],
+   "health": [
+    50,
+    5000
+   ],
+   "responsible": 50
+  },
+  {
+   "id": "media_production",
+   "group": "information",
+   "label": "영화·비디오물·방송프로그램 제작·배급업",
+   "safety": [
+    50,
+    1000
+   ],
+   "health": null,
+   "training": "under50"
+  },
+  {
+   "id": "recording",
+   "group": "information",
+   "label": "녹음시설 운영업",
+   "safety": [
+    50,
+    1000
+   ],
+   "health": null,
+   "training": "under50"
+  },
+  {
+   "id": "audio_publishing",
+   "group": "information",
+   "label": "음악·기타 오디오물 출판업",
+   "safety": [
+    50,
+    1000
+   ],
+   "health": null
+  },
+  {
+   "id": "broadcast",
+   "group": "information",
+   "label": "라디오·텔레비전 방송업",
+   "safety": [
+    50,
+    1000
+   ],
+   "health": [
+    50,
+    5000
+   ],
+   "training": "under50"
+  },
+  {
+   "id": "post_telecom",
+   "group": "information",
+   "label": "우편·통신업",
+   "safety": [
+    50,
+    1000
+   ],
+   "health": [
+    50,
+    5000
+   ]
+  },
+  {
+   "id": "professional_service",
+   "group": "professional",
+   "label": "법무·회계·세무·광고·시장조사·여론조사업",
+   "safety": null,
+   "health": null,
+   "responsible": 300,
+   "committee": 300,
+   "regulations": 300,
+   "training": "normal"
+  },
+  {
+   "id": "other_professional",
+   "group": "professional",
+   "label": "기타 전문서비스업",
+   "safety": null,
+   "health": null,
+   "responsible": 300,
+   "committee": 300,
+   "regulations": 300,
+   "training": "exceptSpecial"
+  },
+  {
+   "id": "engineering",
+   "group": "professional",
+   "label": "건축기술·엔지니어링·기타 과학기술 서비스업",
+   "safety": null,
+   "health": null,
+   "responsible": 300,
+   "committee": 300,
+   "regulations": 300,
+   "training": "exceptSpecial"
+  },
+  {
+   "id": "other_technical",
+   "group": "professional",
+   "label": "기타 전문·과학·기술 서비스업 (사진처리 제외)",
+   "safety": null,
+   "health": null,
+   "responsible": 300,
+   "committee": 300,
+   "regulations": 300,
+   "training": "exceptSpecial"
+  },
+  {
+   "id": "research",
+   "group": "professional",
+   "label": "연구개발업",
+   "safety": [
+    50,
+    1000
+   ],
+   "health": [
+    50,
+    5000
+   ],
+   "training": "under50"
+  },
+  {
+   "id": "photo_processing",
+   "group": "professional",
+   "label": "사진 처리업",
+   "safety": [
+    100,
+    1000
+   ],
+   "health": [
+    100,
+    5000
+   ],
+   "responsible": 300,
+   "committee": 300,
+   "regulations": 300,
+   "training": "normal"
+  },
+  {
+   "id": "business_support",
+   "group": "professional",
+   "label": "사업지원 서비스업",
+   "safety": null,
+   "health": null,
+   "responsible": 300,
+   "committee": 300,
+   "regulations": 300,
+   "training": "exceptSpecial"
+  },
+  {
+   "id": "facility",
+   "group": "professional",
+   "label": "사업시설 관리·조경 서비스업",
+   "safety": [
+    50,
+    1000
+   ],
+   "health": [
+    50,
+    5000
+   ]
+  },
+  {
+   "id": "property_management",
+   "group": "professional",
+   "label": "부동산 관리업",
+   "safety": [
+    50,
+    1000
+   ],
+   "health": [
+    50,
+    5000
+   ]
+  },
+  {
+   "id": "real_estate",
+   "group": "professional",
+   "label": "부동산업 (부동산 관리업 제외)",
+   "safety": [
+    100,
+    1000
+   ],
+   "health": [
+    50,
+    5000
+   ],
+   "training": "under50"
+  },
+  {
+   "id": "rental",
+   "group": "professional",
+   "label": "임대업 (부동산 제외)",
+   "safety": [
+    50,
+    1000
+   ],
+   "health": null,
+   "responsible": 300,
+   "committee": 300,
+   "regulations": 300,
+   "training": "under50"
+  },
+  {
+   "id": "hospital",
+   "group": "health_education",
+   "label": "병원",
+   "safety": [
+    50,
+    1000
+   ],
+   "health": [
+    50,
+    5000
+   ]
+  },
+  {
+   "id": "health_other",
+   "group": "health_education",
+   "label": "보건업 (병원 제외)",
+   "safety": [
+    50,
+    1000
+   ],
+   "health": [
+    50,
+    5000
+   ],
+   "training": "under50"
+  },
+  {
+   "id": "welfare",
+   "group": "health_education",
+   "label": "사회복지 서비스업",
+   "safety": null,
+   "health": null,
+   "responsible": 300,
+   "committee": 300,
+   "regulations": 300,
+   "training": "exceptSpecial"
+  },
+  {
+   "id": "school_field",
+   "group": "health_education",
+   "label": "초·중·고등 교육기관 등 · 고시 대상 현업업무",
+   "safety": [
+    50,
+    1000
+   ],
+   "health": [
+    50,
+    5000
+   ]
+  },
+  {
+   "id": "school_other",
+   "group": "health_education",
+   "label": "초·중·고등 교육기관 등 · 현업업무 외",
+   "safety": null,
+   "health": null,
+   "exemption": "school",
+   "training": "chapter"
+  },
+  {
+   "id": "education_other",
+   "group": "health_education",
+   "label": "그 밖의 교육서비스업 (청소년수련시설 제외)",
+   "safety": null,
+   "health": null,
+   "exemption": "broad",
+   "training": "chapter"
+  },
+  {
+   "id": "youth_facility",
+   "group": "health_education",
+   "label": "청소년 수련시설 운영업",
+   "safety": [
+    50,
+    1000
+   ],
+   "health": [
+    50,
+    5000
+   ]
+  },
+  {
+   "id": "public_field",
+   "group": "public_personal",
+   "label": "공공행정 · 고시 대상 현업업무",
+   "safety": [
+    50,
+    1000
+   ],
+   "health": [
+    50,
+    5000
+   ]
+  },
+  {
+   "id": "public_other",
+   "group": "public_personal",
+   "label": "공공행정·국방·사회보장행정 · 현업업무 외",
+   "safety": null,
+   "health": null,
+   "exemption": "public",
+   "training": "chapter"
+  },
+  {
+   "id": "international",
+   "group": "public_personal",
+   "label": "국제·외국기관",
+   "safety": null,
+   "health": null,
+   "exemption": "broad",
+   "training": "chapter"
+  },
+  {
+   "id": "golf",
+   "group": "public_personal",
+   "label": "골프장 운영업",
+   "safety": [
+    50,
+    1000
+   ],
+   "health": [
+    50,
+    5000
+   ],
+   "training": "under50"
+  },
+  {
+   "id": "arts",
+   "group": "public_personal",
+   "label": "예술·스포츠·여가관련 서비스업 (골프장 제외)",
+   "safety": [
+    50,
+    1000
+   ],
+   "health": null,
+   "training": "under50"
+  },
+  {
+   "id": "association",
+   "group": "public_personal",
+   "label": "협회·단체",
+   "safety": null,
+   "health": null,
+   "training": "under50"
+  },
+  {
+   "id": "consumer_repair",
+   "group": "public_personal",
+   "label": "개인·소비용품 수리업 (자동차 종합·전문 수리 제외)",
+   "safety": [
+    50,
+    1000
+   ],
+   "health": [
+    50,
+    5000
+   ]
+  },
+  {
+   "id": "laundry",
+   "group": "public_personal",
+   "label": "세탁업",
+   "safety": [
+    50,
+    1000
+   ],
+   "health": [
+    50,
+    5000
+   ]
+  },
+  {
+   "id": "personal_other",
+   "group": "public_personal",
+   "label": "기타 개인서비스업 (세탁업 제외)",
+   "safety": [
+    50,
+    1000
+   ],
+   "health": null,
+   "training": "under50"
+  },
+  {
+   "id": "unknown",
+   "group": "public_personal",
+   "label": "업종이 목록에 없거나 분류가 불명확한 경우",
+   "safety": null,
+   "health": null,
+   "manual": true
+  }
+ ],
+ "sources": [
+  {
+   "법령명": "산업안전보건법",
+   "구분": "조문",
+   "번호": "제14조",
+   "해시": "48e12cce710a3f51aa16a2bba97b6c4a1710864d9d4d833b52e83786ad7852b0"
+  },
+  {
+   "법령명": "산업안전보건법",
+   "구분": "조문",
+   "번호": "제15조",
+   "해시": "5cd23ce3007b33b709bb85afcba7befb34865afc1fca17ebf6fc8a59b8d6e847"
+  },
+  {
+   "법령명": "산업안전보건법",
+   "구분": "조문",
+   "번호": "제17조",
+   "해시": "2742b15371b6a1bf1011008a8497245dc8b053d19c3fa406157e99bf3c172a8b"
+  },
+  {
+   "법령명": "산업안전보건법",
+   "구분": "조문",
+   "번호": "제18조",
+   "해시": "82e9112600d9d3a3449112f55918f23ca1b1e2a1b84d31934e9a81dde7e06a61"
+  },
+  {
+   "법령명": "산업안전보건법",
+   "구분": "조문",
+   "번호": "제19조",
+   "해시": "064d6a39dbedce025d25783cf3d6817b575e72e403ec6254a574024bfa0014cb"
+  },
+  {
+   "법령명": "산업안전보건법",
+   "구분": "조문",
+   "번호": "제24조",
+   "해시": "ec003fc045ba382ad0340443d44c27ea42dcac32efabb81f493162ceb4b0e050"
+  },
+  {
+   "법령명": "산업안전보건법",
+   "구분": "조문",
+   "번호": "제25조",
+   "해시": "83de8a264b0ad235b1323bffca50b33c4d0c7f52d8c2f82437e92c07fb364bc6"
+  },
+  {
+   "법령명": "산업안전보건법",
+   "구분": "조문",
+   "번호": "제29조",
+   "해시": "44586413859270a284b8ef1db78314aed3112f60261f49da27d53dbb341d8406"
+  },
+  {
+   "법령명": "산업안전보건법",
+   "구분": "조문",
+   "번호": "제62조",
+   "해시": "00cbd3b56c3dbf8bc3bcc48aafee96335d17c88182162f4e61ecb4ab81a12728"
+  },
+  {
+   "법령명": "산업안전보건법",
+   "구분": "조문",
+   "번호": "제67조",
+   "해시": "98a52941ab02f23f36aaa96758c2d70792f056bb58e06c3c2424f73d27cdb505"
+  },
+  {
+   "법령명": "산업안전보건법",
+   "구분": "조문",
+   "번호": "제68조",
+   "해시": "1e18f5be54bca551a026a0ea6dc579145c9fd92c2fb63552563b3ea0d61b8582"
+  },
+  {
+   "법령명": "산업안전보건법",
+   "구분": "조문",
+   "번호": "제75조",
+   "해시": "cff432febd849de90f7255ff00b5ea2f07e2c42cc55be84cf9ccbf3301a82c1d"
+  },
+  {
+   "법령명": "산업안전보건법",
+   "구분": "조문",
+   "번호": "제128조의2",
+   "해시": "6f47846fe325f06c6127ac56125b87e23dedf694535103e145edfb9e89f3928b"
+  },
+  {
+   "법령명": "산업안전보건법 시행령",
+   "구분": "조문",
+   "번호": "제2조",
+   "해시": "fdb4442d97e962d9d5cfd1332b3a4f2ea00ff936e11de80d43d1174a89808732"
+  },
+  {
+   "법령명": "산업안전보건법 시행령",
+   "구분": "조문",
+   "번호": "제13조",
+   "해시": "cfadc164dc4b504bffa6fc566657b36f4b9e5b0c723b3dd490864bb30ac706ca"
+  },
+  {
+   "법령명": "산업안전보건법 시행령",
+   "구분": "조문",
+   "번호": "제14조",
+   "해시": "d3600953f5965e77c2447203fdc284fda35cdcfd748b46ed774b535a9ed2232f"
+  },
+  {
+   "법령명": "산업안전보건법 시행령",
+   "구분": "조문",
+   "번호": "제16조",
+   "해시": "8bf0bf980662241d4cb05fe251b0e82719c653b7b8be58874958a7995d29673d"
+  },
+  {
+   "법령명": "산업안전보건법 시행령",
+   "구분": "조문",
+   "번호": "제20조",
+   "해시": "338fb0de7e6d47e2b3fa1e38e5f5a413d455701a799c41bdcb3e8d377a2a2327"
+  },
+  {
+   "법령명": "산업안전보건법 시행령",
+   "구분": "조문",
+   "번호": "제24조",
+   "해시": "bff0791a203aff860bc33f4bd8046215c6d2ee93a79684898f18d069d24e894f"
+  },
+  {
+   "법령명": "산업안전보건법 시행령",
+   "구분": "조문",
+   "번호": "제34조",
+   "해시": "9ac0fafb0ba76eeb528e38f9990b53605826a2a40904fe1eed1c5d2b0cf39380"
+  },
+  {
+   "법령명": "산업안전보건법 시행령",
+   "구분": "조문",
+   "번호": "제52조",
+   "해시": "948ee9e253a10afa0086a989896c143af01d929079150dd04d073a087b63c2c8"
+  },
+  {
+   "법령명": "산업안전보건법 시행령",
+   "구분": "조문",
+   "번호": "제55조",
+   "해시": "990cbb5243d20f4e0a3c7354527bd3b9a5e20d52abe4e224497aa57fb4bd4fcc"
+  },
+  {
+   "법령명": "산업안전보건법 시행령",
+   "구분": "조문",
+   "번호": "제56조",
+   "해시": "19a16b9702bb55555243b72c61c0d2174b7e08791c1f91d3bb7df5948b26c9c2"
+  },
+  {
+   "법령명": "산업안전보건법 시행령",
+   "구분": "조문",
+   "번호": "제63조",
+   "해시": "d0448976690ceaa4a4fafa83f2f24279f78681e66c0fe2730781a9cd0cb290f7"
+  },
+  {
+   "법령명": "산업안전보건법 시행령",
+   "구분": "조문",
+   "번호": "제96조의2",
+   "해시": "4a0a0cac49ad80850998ee9c42b18860b3d0313c7178d09af09d9ad1e02ad11f"
+  },
+  {
+   "법령명": "산업안전보건법 시행령",
+   "구분": "별표",
+   "번호": "별표 1",
+   "해시": "15ee3bfaeac6a8b30020c332e2b13656e8431b08ff13c84ca88dd742823fc847"
+  },
+  {
+   "법령명": "산업안전보건법 시행령",
+   "구분": "별표",
+   "번호": "별표 2",
+   "해시": "af3c56fb879f2012598eacdee627e70c93de4169eaa444b64ad52797ba801113"
+  },
+  {
+   "법령명": "산업안전보건법 시행령",
+   "구분": "별표",
+   "번호": "별표 3",
+   "해시": "d4d4518daef95097218f314960cc291922e0a2de7e3526c351b3a640eb1fdf8b"
+  },
+  {
+   "법령명": "산업안전보건법 시행령",
+   "구분": "별표",
+   "번호": "별표 5",
+   "해시": "bea9b4baddab18d5262d7edc9944bac9d20aeb28a5120bd9f3e390a667324989"
+  },
+  {
+   "법령명": "산업안전보건법 시행령",
+   "구분": "별표",
+   "번호": "별표 9",
+   "해시": "6f25c517d062f2422ee16e5be5519efe1f3eff246858e5d9c2397f70c4ab5090"
+  },
+  {
+   "법령명": "산업안전보건법 시행규칙",
+   "구분": "조문",
+   "번호": "제25조",
+   "해시": "a2e28a14e96ba476690331194c399cf50a7c053fa6ede06e6058c1a8b6ea3d96"
+  },
+  {
+   "법령명": "산업안전보건법 시행규칙",
+   "구분": "별표",
+   "번호": "별표 2",
+   "해시": "2faf41abce8ff64150c3a4e3de119ad40a71fa903f6e9827a55d36226c977325"
+  }
+ ]
+}
