@@ -932,10 +932,8 @@
   // 기타 탭 — 갈래를 고른 뒤에 들어간다
   document.querySelector('nav.tabs button[data-tab="adv"]').click(); await wait(500);
   ok("기타 탭 열림", !$$("#v-adv").hidden && document.querySelectorAll("nav.tabs button").length === 3);
-  ok("'기타' 글자 자리에 프로그램 소개",
-     !$$("#v-adv .sec") && /인터넷 없이 찾습니다/.test(txt($$("#v-adv .advnote"))),
-     txt($$("#v-adv .advnote")).slice(0, 34));
-  ok("소개에 법적 효력을 밝힘", /법적 효력은 원문에 있습니다/.test(txt($$("#v-adv .advnote"))));
+  ok("기타 첫 화면은 안내 제목 없이 바로 메뉴", !$$("#v-adv .sec") && $$("#v-adv").firstElementChild.tagName === "UL");
+  ok("기타 첫 화면에 불필요한 소개 문구 없음", !$$("#v-adv .advnote.top"));
   ok("기타 첫 화면은 변경 모아보기를 맨 위에 둔 여섯 갈래",
      document.querySelectorAll("#v-adv .row").length === 6 &&
      $$("#v-adv .row").dataset.advGo === "changes" && !$$("#v-adv .artgrid") && !$$("#v-adv .band"),
@@ -1000,6 +998,7 @@
   ok("소프트웨어업에 관리자 의무를 일괄 부여하지 않음", !duty(model('software'),'safety') && !duty(model('software'),'health'));
   ok("사진 처리업의 100명 선임 기준", duty(model('photo_processing'),'safety').at === 100 && duty(model('photo_processing'),'health').at === 100);
   ok("담당자 20~49명은 대상 업종에만", !!duty(model('forestry'),'coordinator') && !!duty(model('industrial_repair'),'coordinator') && !duty(model('agriculture'),'coordinator'));
+  ok("담당자는 안전·보건관리자 존재 또는 선임 의무 시 제외 안내", /안전관리자 또는 보건관리자/.test(duty(model('food'),'coordinator').detail) && /제외/.test(duty(model('food'),'coordinator').detail));
   ok("건설 관계수급인은 안전관리자 100억원", duty(model('build_general'),'safety','cost').at === 50 && duty(model('build_sub'),'safety','cost').at === 100);
   ok("토목의 위원회·전담 기준은 150억원", ['committee','safety_dedicated'].every(id => duty(model('build_civil'),id,'cost').at === 150 && duty(model('build_general'),id,'cost').at === 120));
   ok("토목 보건관리자 기준은 1000억원", duty(model('build_civil'),'health','cost').at === 1000 && duty(model('build_general'),'health','cost').at === 800);
@@ -1025,8 +1024,21 @@
   };
   await chooseIndustry('manufacturing','food');
   ok("세부 업종 선택으로 의무 표시", scaleIndustry === 'food' && !!$$(".scale") && !$$(".reflink.off"));
-  const marks = [...document.querySelectorAll('.scale[data-scale-unit="people"]>.stop')].map(e => +e.dataset.cutoff);
-  ok("선택 업종 눈금이 인원순", marks.length > 4 && marks.every((n,i,a)=>!i||a[i-1]<n));
+  const timelines=[...document.querySelectorAll('.scale[data-scale-unit="people"]')];
+  ok("인원 산정 범위마다 눈금이 인원순", timelines.length === 4 && timelines.every(list => {
+    const marks=[...list.querySelectorAll(':scope>.stop')].map(e=>+e.dataset.cutoff);
+    return marks.length && marks.every((n,i,a)=>!i||a[i-1]<n);
+  }));
+  ok("자체 인원 의무를 합산 의무와 구분", ['responsible','coordinator','committee','regulations'].every(id =>
+    !!$$('[data-count-scope="own"] [data-duty="'+id+'"]')));
+  ok("총괄책임자와 휴게시설은 관계수급인 포함 범위", ['overall','rest','rest_special'].every(id =>
+    !!$$('[data-count-scope="combined"] [data-duty="'+id+'"]')));
+  ok("안전·보건관리자는 별도 합산 특례 범위", ['safety','health','safety_dedicated','health_dedicated'].every(id =>
+    !!$$('[data-count-scope="managers"] [data-duty="'+id+'"]')));
+  ok("이사회 보고는 회사 전체 기준", !!$$('[data-count-scope="company"] [data-duty="board"]'));
+  const countingText=txt($$('.countconditions'));
+  ok("관리자 합산에는 제52조 조건과 별표별 제외 설명", ['제52조','별표 3','별표 5','제10조'].every(t=>countingText.includes(t)));
+  ok("규모 기준 재분류 과정에 의무 누락 없음", document.querySelectorAll('#v-adv .scale[data-scale-unit="people"] [data-duty]').length === model('food').people.length);
   ok("의무마다 근거 조문", [...document.querySelectorAll('.duty>li')].every(e=>e.querySelector('.reflink')));
   $$("#industryoffice").checked=true; $$("#industryoffice").dispatchEvent(new Event('change',{bubbles:true}));
   ok("사무직 전용 선택 시 관리체제 표시 조정", !$$("[data-duty=responsible]") && !$$("[data-duty=safety]") && !!$$("[data-duty=rest]"));
@@ -1159,7 +1171,7 @@
   // 법령 판 · 업데이트
   $$('#v-adv [data-adv-go="ver"]').click(); await wait(600);
   const vb = $$("#v-adv .verbox");
-  ok("법령 판 칸", !!vb && /업데이트/.test(txt(vb)), vb ? txt(vb).slice(0, 50) : "-");
+  ok("법령 판 칸과 원문 효력 안내", !!vb && /업데이트/.test(txt(vb)) && /법적 효력은 원문에 있습니다/.test(txt($$("#v-adv .vernote"))), vb ? txt(vb).slice(0, 50) : "-");
   ok("담긴 법령 수", !!vb && new RegExp(DOCS.length + "건").test(txt(vb)));
   ok("가장 늦은 시행일", !!vb && /가장 늦은 시행일 \d{4}-\d{2}-\d{2}/.test(txt(vb)));
   ok("법령 업데이트 버튼", !!$$("#v-adv .verbtn"), $$("#v-adv .verbtn") ? txt($$("#v-adv .verbtn")) : "-");

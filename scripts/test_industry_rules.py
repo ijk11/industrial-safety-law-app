@@ -11,7 +11,24 @@ class IndustryRuleTests(unittest.TestCase):
     def test_catalogue_and_sources(self):
         self.assertEqual(len(self.data['groups']), 8)
         self.assertEqual(len(self.by_id), 99)
-        self.assertEqual(len(self.data['sources']), 32)
+        self.assertEqual(len(self.data['sources']), 33)
+
+    def test_direct_workers_and_contractor_inclusive_duties_are_separate(self):
+        scope = self.data['counting']['duty_scope']
+        for duty in ['responsible', 'coordinator', 'committee', 'regulations']:
+            self.assertEqual(scope[duty], 'own')
+        for duty in ['overall', 'rest', 'rest_special']:
+            self.assertEqual(scope[duty], 'combined')
+
+    def test_managers_and_company_total_are_distinct_counting_rules(self):
+        scope = self.data['counting']['duty_scope']
+        for duty in ['safety', 'safety_dedicated', 'safety_two', 'health', 'health_dedicated', 'health_two', 'health_people']:
+            self.assertEqual(scope[duty], 'managers')
+        self.assertEqual(scope['board'], 'company')
+        groups = {g['id']: g for g in self.data['counting']['groups']}
+        self.assertIn(['산업안전보건법 시행령', '제16조'], groups['managers']['refs'])
+        self.assertIn(['산업안전보건법 시행령', '제20조'], groups['managers']['refs'])
+        self.assertIn(['산업안전보건법 시행규칙', '제10조'], groups['managers']['refs'])
 
     def test_distinct_manufacturing_thresholds(self):
         self.assertEqual(self.by_id['food']['committee'], 100)
@@ -39,6 +56,12 @@ class IndustryRuleTests(unittest.TestCase):
         data = copy.deepcopy(self.data)
         data['sources'][0]['해시'] = 'different-source'
         with self.assertRaisesRegex(ValueError, '원문이 바뀌었습니다'):
+            I.validate(data)
+
+    def test_missing_counting_basis_stops_build_instead_of_hiding_duty(self):
+        data = copy.deepcopy(self.data)
+        del data['counting']['duty_scope']['health']
+        with self.assertRaisesRegex(ValueError, '빠졌거나'):
             I.validate(data)
 
 

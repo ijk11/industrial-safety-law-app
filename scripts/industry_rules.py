@@ -6,6 +6,17 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 
 
 def validate(data):
+    counting = data.get("counting", {})
+    scope_ids = {g["id"] for g in counting.get("groups", [])}
+    if scope_ids != {"own", "combined", "managers", "company"} or any(
+            scope not in scope_ids for scope in counting.get("duty_scope", {}).values()):
+        raise ValueError("상시근로자 인원 산정 범위 자료가 없거나 잘못되었습니다.")
+    expected_duties = {"responsible", "coordinator", "committee", "regulations", "rest_special", "rest", "overall",
+                       "safety", "safety_dedicated", "safety_two", "health", "health_dedicated", "health_two", "health_people", "board"}
+    if set(counting.get("duty_scope", {})) != expected_duties:
+        raise ValueError("인원 기준 의무의 산정 범위가 빠졌거나 검토되지 않은 의무가 있습니다.")
+    if not counting.get("reviewed") or not counting.get("review_sources"):
+        raise ValueError("인원 산정 범위의 검토일과 출처가 필요합니다.")
     groups = {g["id"] for g in data["groups"]}
     ids = [p["id"] for p in data["profiles"]]
     if len(ids) != len(set(ids)) or any(p["group"] not in groups for p in data["profiles"]):

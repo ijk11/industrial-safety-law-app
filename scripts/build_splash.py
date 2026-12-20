@@ -9,6 +9,7 @@ iOS는 PWA에 splash 이미지를 지정하지 않으면 흰 화면을 잠깐 �
 """
 import os
 from PIL import Image, ImageDraw, ImageFont
+from build_icons import icon
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "web", "splash")
@@ -33,15 +34,6 @@ THEMES = {
 }
 
 
-def helmet(d, cx, cy, w, color):
-    """아이콘과 같은 안전모를 그린다."""
-    brim_y = cy + w * 0.20
-    dome_w, dome_h = w * 0.62, w * 0.44
-    d.pieslice([cx - dome_w / 2, brim_y - dome_h, cx + dome_w / 2, brim_y + dome_h], 180, 360, fill=color)
-    brim_w, brim_h = w * 0.92, w * 0.135
-    d.ellipse([cx - brim_w / 2, brim_y - brim_h * 0.55, cx + brim_w / 2, brim_y + brim_h * 0.45], fill=color)
-
-
 def draw(px, py, theme):
     c = THEMES[theme]
     S = 2
@@ -50,10 +42,11 @@ def draw(px, py, theme):
     cx, cy = px * S / 2, py * S / 2
     box = px * S * 0.22
 
-    # 아이콘 타일 (둥근 사각형 + 안전모)
-    r = box * 0.24
-    d.rounded_rectangle([cx - box / 2, cy - box * 0.9, cx + box / 2, cy + box * 0.1], radius=r, fill=c["fg"])
-    helmet(d, cx, cy - box * 0.42, box * 0.60, c["mark"])
+    # 앱 아이콘 원본을 그대로 사용한다. 실행 화면만 옛 안전모로 남지 않게 한다.
+    size = round(box)
+    mask = Image.new("L", (size, size), 0)
+    ImageDraw.Draw(mask).rounded_rectangle((0, 0, size - 1, size - 1), radius=size * .20, fill=255)
+    im.paste(icon(size), (round(cx - size / 2), round(cy - box * .9)), mask)
 
     try:
         f1 = ImageFont.truetype(FONT, int(box * 0.20))
@@ -64,7 +57,7 @@ def draw(px, py, theme):
         pass  # 글꼴이 없으면 그림만
 
     # 색이 몇 가지 안 되는 그림이라 팔레트로 바꾸면 용량이 크게 준다
-    return im.resize((px, py), Image.LANCZOS).convert("P", palette=Image.ADAPTIVE, colors=64)
+    return im.resize((px, py), Image.LANCZOS).convert("P", palette=Image.ADAPTIVE, colors=128)
 
 
 def main():

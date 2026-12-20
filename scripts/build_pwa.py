@@ -160,13 +160,16 @@ def splash_links():
     for w, h, scale in build_splash.DEVICES:
         for theme in build_splash.THEMES:
             name = "splash-%dx%d@%dx-%s.png" % (w, h, scale, theme)
-            if not os.path.exists(os.path.join(WEB, "splash", name)):
+            path = os.path.join(WEB, "splash", name)
+            if not os.path.exists(path):
                 continue
             media = ("(device-width: %dpx) and (device-height: %dpx) and "
                      "(-webkit-device-pixel-ratio: %d) and (orientation: portrait)" % (w, h, scale))
             if theme == "dark":
                 media += " and (prefers-color-scheme: dark)"
-            tags.append('<link rel="apple-touch-startup-image" media="%s" href="splash/%s">' % (media, name))
+            with open(path, "rb") as image:
+                version = hashlib.sha256(image.read()).hexdigest()[:12]
+            tags.append('<link rel="apple-touch-startup-image" media="%s" href="splash/%s?v=%s">' % (media, name, version))
     return "\n".join(tags)
 
 
